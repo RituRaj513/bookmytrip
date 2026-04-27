@@ -281,6 +281,9 @@ public class UserController {
     public String confirmBooking(@PathVariable Long id,
                                  @RequestParam String passengerName,
                                  @RequestParam(required = false) String selectedSeat,
+                                 @RequestParam String paymentMode,
+                                 @RequestParam String paymentStatus,
+                                 @RequestParam String transactionId,
                                  Authentication authentication,
                                  HttpSession session,
                                  Model model) {
@@ -312,8 +315,10 @@ public class UserController {
         booking.setSeatsBooked(1);
         booking.setAmount(schedule.getFare());
         booking.setStatus("CONFIRMED");
+        booking.setPaymentMode(paymentMode);
+        booking.setPaymentStatus(paymentStatus);
+        booking.setTransactionId(transactionId);
         booking.setBookingReference("BMT-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-
         bookingRepository.save(booking);
         emailService.sendTicketEmail(user.getEmail(), booking);
 

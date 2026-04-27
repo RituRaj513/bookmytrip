@@ -48,6 +48,10 @@ public class Booking {
 
     private String status;
 
+    private String paymentMode;
+    private String paymentStatus;
+    private String transactionId;
+
     private Double refundAmount;
 
     private LocalDateTime cancelledAt;
