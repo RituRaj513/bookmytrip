@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Help & Support</title>
+    <link rel="stylesheet" th:href="@{/css/user.css}">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="~{user/fragments :: sidebar}"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Help & Support</div>
+        </div>
+
+        <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+        <div class="card" style="max-width:700px;">
+            <h3>Contact Support</h3>
+            <p class="subtext" style="margin-bottom:18px;">
+                Need help? Send your issue to our support team.
+            </p>
+
+            <form th:action="@{/user/help}" method="post">
+                <div class="form-group">
+                    <label>Your Issue</label>
+                    <textarea name="message"
+                              rows="5"
+                              required
+                              placeholder="Write your issue here..."
+                              style="width:100%; padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:#111827; color:white; outline:none;"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top:14px;">
+                    Submit Issue
+                </button>
+            </form>
+        </div>
+
+        <div class="card" style="max-width:700px; margin-top:20px;">
+            <h3>Support Details</h3>
+            <p>Email: support@bookmytrip.com</p>
+            <p>Phone: +91 99999 99999</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

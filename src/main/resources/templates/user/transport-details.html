@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Transport Details</title>
+    <link rel="stylesheet" th:href="@{/css/user.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        .details-card {
+            background: rgba(255,255,255,0.95);
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+
+        .subtext {
+            color: #64748b;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .info-value {
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .route-box {
+            text-align: center;
+            padding: 22px;
+            border-radius: 16px;
+            background: linear-gradient(135deg,#2563eb,#06b6d4);
+            color: white;
+            font-weight: 700;
+            margin-bottom: 22px;
+            box-shadow: 0 14px 30px rgba(37,99,235,0.25);
+        }
+
+        .route-main {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .route-sub {
+            font-size: 14px;
+            margin-top: 6px;
+            opacity: 0.95;
+        }
+
+        .book-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 14px;
+            font-weight: 800;
+            text-align: center;
+            display: inline-block;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+    <div th:replace="user/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Transport Details</div>
+            <a class="btn btn-primary" th:href="@{/}">Back</a>
+        </div>
+
+        <div class="details-card" th:if="${schedule != null}">
+
+            <div class="title"
+                 th:text="${schedule.transport != null ? schedule.transport.name : 'Transport'}">
+                Transport Name
+            </div>
+
+            <div class="subtext">
+                Detailed journey information, route timing and fare summary.
+            </div>
+
+            <div class="route-box" th:if="${schedule.route != null}">
+                <div class="route-main">
+                    <span th:text="${schedule.route.source}">Source</span>
+                    →
+                    <span th:text="${schedule.route.destination}">Destination</span>
+                </div>
+                <div class="route-sub">Live travel route details</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <div class="info-label">Transport Type</div>
+                    <div class="info-value"
+                         th:text="${schedule.transport != null ? schedule.transport.type : 'N/A'}">
+                        BUS
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">Transport Number</div>
+                    <div class="info-value"
+                         th:text="${schedule.transport != null ? schedule.transport.number : 'N/A'}">
+                        BUS101
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">Category</div>
+                    <div class="info-value"
+                         th:text="${schedule.transport != null ? schedule.transport.category : 'N/A'}">
+                        AC Sleeper
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">Journey Date</div>
+                    <div class="info-value"
+                         th:text="${schedule.journeyDate}">2026-04-20</div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">Departure Time</div>
+                    <div class="info-value"
+                         th:text="${schedule.departureTime}">08:00</div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">Arrival Time</div>
+                    <div class="info-value"
+                         th:text="${schedule.arrivalTime}">14:00</div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">Fare</div>
+                    <div class="info-value text-success"
+                         th:text="'₹ ' + ${schedule.fare}">₹ 1200</div>
+                </div>
+            </div>
+
+            <a class="btn btn-success book-btn"
+               th:href="@{'/user/booking-page/' + ${schedule.id}}">
+                Book Now
+            </a>
+        </div>
+
+        <div class="card" th:if="${schedule == null}">
+            <h3 style="margin-bottom:10px;">Transport Not Found</h3>
+            <p class="subtext">The selected transport details are not available.</p>
+            <a class="btn btn-primary" th:href="@{/}">Go Back</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

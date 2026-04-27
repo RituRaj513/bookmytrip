@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Reports</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Reports</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Total Users</h4>
+                <p th:text="${totalUsers}">0</p>
+            </div>
+            <div class="stat-card">
+                <h4>Total Bookings</h4>
+                <p th:text="${totalBookings}">0</p>
+            </div>
+            <div class="stat-card">
+                <h4>Total Routes</h4>
+                <p th:text="${totalRoutes}">0</p>
+            </div>
+            <div class="stat-card">
+                <h4>Total Schedules</h4>
+                <p th:text="${totalSchedules}">0</p>
+            </div>
+            <div class="stat-card">
+                <h4>Total Revenue</h4>
+                <p th:text="${totalRevenue}">0</p>
+            </div>
+            <div class="stat-card">
+                <h4>Confirmed</h4>
+                <p th:text="${confirmedBookings}">0</p>
+            </div>
+            <div class="stat-card">
+                <h4>Cancelled</h4>
+                <p th:text="${cancelledBookings}">0</p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

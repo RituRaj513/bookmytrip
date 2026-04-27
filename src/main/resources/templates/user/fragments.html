@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="sidebar" class="sidebar">
+    <div class="brand">
+        <div class="brand-logo">BM</div>
+        <div>
+            <h2>BookMyTrip</h2>
+            <p>User Panel</p>
+        </div>
+    </div>
+
+    <a th:href="@{/user/dashboard}" class="nav-link">Dashboard</a>
+    <a th:href="@{/user/profile}" class="nav-link">Profile</a>
+    <a th:href="@{/user/my-bookings}" class="nav-link">My Bookings</a>
+    <a th:href="@{/user/notifications}" class="nav-link">Notifications</a>
+    <a th:href="@{/user/help}" class="nav-link">Help & Support</a>
+
+    <div class="nav-bottom">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

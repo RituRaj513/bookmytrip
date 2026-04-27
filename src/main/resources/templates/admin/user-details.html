@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>User Details</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">User Details</div>
+            <div class="actions">
+                <a class="btn btn-warning" th:href="@{'/admin/users/edit/' + ${user.id}}">Edit</a>
+                <a class="btn btn-primary" th:href="@{/admin/users}">Back</a>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+            <h3 style="margin-bottom:16px;">Profile Information</h3>
+
+            <p>
+                <strong>ID:</strong>
+                <span th:text="${user.id}">1</span>
+            </p>
+
+            <p>
+                <strong>First Name:</strong>
+                <span th:text="${user.firstName != null ? user.firstName : 'N/A'}">Rohit</span>
+            </p>
+
+            <p>
+                <strong>Last Name:</strong>
+                <span th:text="${user.lastName != null ? user.lastName : 'N/A'}">Raj</span>
+            </p>
+
+            <p>
+                <strong>Full Name:</strong>
+                <span th:text="${(user.firstName != null ? user.firstName : '') + ' ' + (user.lastName != null ? user.lastName : '')}">Rohit Raj</span>
+            </p>
+
+            <p>
+                <strong>Username:</strong>
+                <span th:text="${user.username != null ? user.username : 'N/A'}">rohit123</span>
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                <span th:text="${user.email != null ? user.email : 'N/A'}">abc@gmail.com</span>
+            </p>
+
+            <p>
+                <strong>Role:</strong>
+                <span th:text="${user.role != null ? user.role : 'N/A'}">USER</span>
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span th:text="${user.enabled ? 'Active' : 'Inactive'}">Active</span>
+            </p>
+
+            <p>
+                <strong>Profile Image:</strong>
+                <span th:if="${user.profileImage == null or #strings.isEmpty(user.profileImage)}">No image uploaded</span>
+            </p>
+
+            <div th:if="${user.profileImage != null and !#strings.isEmpty(user.profileImage)}" style="margin-top:12px;">
+                <img th:src="@{${user.profileImage}}" alt="Profile Image"
+                     style="width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid #ddd;">
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom:16px;">User Bookings</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Passenger</th>
+                        <th>Seat</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(bookings)}">
+                        <td colspan="5" class="empty-state">No bookings found for this user.</td>
+                    </tr>
+
+                    <tr th:each="booking : ${bookings}">
+                        <td th:text="${booking.id}">1</td>
+                        <td th:text="${booking.passengerName != null ? booking.passengerName : 'N/A'}">Amit</td>
+                        <td th:text="${booking.seatNumber != null ? booking.seatNumber : 'N/A'}">B2</td>
+                        <td th:text="${booking.status != null ? booking.status : 'N/A'}">CONFIRMED</td>
+                        <td th:text="'₹ ' + ${booking.amount}">₹ 1200</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>User Profile</title>
+    <link rel="stylesheet" th:href="@{/css/user.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 22px;
+        }
+
+        .profile-box,
+        .info-list,
+        .profile-form-card,
+        .password-card {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.22);
+            backdrop-filter: blur(18px);
+        }
+
+        .profile-avatar-img,
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            object-fit: cover;
+            border: 4px solid rgba(255,255,255,0.14);
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            font-size: 38px;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 16px;
+        }
+
+        .profile-actions {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .action-buttons {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 46px;
+        }
+
+        .eye-btn {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .alert-box {
+            padding: 12px 14px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .alert-success-box {
+            background: rgba(34,197,94,0.15);
+            color: #bbf7d0;
+            border: 1px solid rgba(34,197,94,0.25);
+        }
+
+        .alert-error-box {
+            background: rgba(239,68,68,0.15);
+            color: #fecaca;
+            border: 1px solid rgba(239,68,68,0.25);
+        }
+
+        .hidden-section {
+            display: none;
+        }
+
+        .hidden-section.show {
+            display: block;
+        }
+
+        @media (max-width: 900px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <div th:replace="user/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">My Profile</div>
+        </div>
+
+        <div th:if="${success}" class="alert-box alert-success-box" th:text="${success}"></div>
+        <div th:if="${error}" class="alert-box alert-error-box" th:text="${error}"></div>
+
+        <div class="profile-grid">
+            <div>
+                <div class="profile-box">
+                    <img th:if="${user != null and user.profileImage != null and !#strings.isEmpty(user.profileImage)}"
+                         th:src="@{${user.profileImage}}"
+                         class="profile-avatar-img"
+                         alt="Profile">
+
+                    <div th:if="${user == null or user.profileImage == null or #strings.isEmpty(user.profileImage)}"
+                         class="profile-avatar">
+                        <span th:text="${user != null and user.firstName != null and !#strings.isEmpty(user.firstName) ? user.firstName.substring(0,1).toUpperCase() : 'U'}">U</span>
+                    </div>
+
+                    <h3 th:text="${user != null ? ((user.firstName != null ? user.firstName : '') + ' ' + (user.lastName != null ? user.lastName : '')) : 'User'}">
+                        User Name
+                    </h3>
+                    <p class="subtext" th:text="${user != null ? user.email : ''}">Email</p>
+
+                    <div class="profile-actions">
+                        <span class="btn btn-primary" style="cursor:default;"
+                              th:text="${user != null ? user.role : 'USER'}">USER</span>
+                        <span class="btn btn-success" style="cursor:default;"
+                              th:text="${user != null and user.enabled ? 'Active' : 'Inactive'}">Active</span>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="button" class="btn btn-primary" onclick="toggleSection('editProfileSection', 'passwordSection')">
+                            Edit Profile
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="toggleSection('passwordSection', 'editProfileSection')">
+                            Change Password
+                        </button>
+                    </div>
+                </div>
+
+                <div class="info-list" style="margin-top:22px;">
+                    <div class="section-title">Account Details</div>
+                    <p><strong>First Name:</strong> <span th:text="${user != null ? user.firstName : ''}"></span></p>
+                    <p><strong>Last Name:</strong> <span th:text="${user != null ? user.lastName : ''}"></span></p>
+                    <p><strong>Username:</strong> <span th:text="${user != null ? user.username : ''}"></span></p>
+                    <p><strong>Email:</strong> <span th:text="${user != null ? user.email : ''}"></span></p>
+                    <p><strong>Role:</strong> <span th:text="${user != null ? user.role : ''}"></span></p>
+                    <p><strong>Status:</strong> <span th:text="${user != null and user.enabled ? 'Active' : 'Inactive'}"></span></p>
+                </div>
+            </div>
+
+            <div>
+                <div id="editProfileSection" class="profile-form-card hidden-section">
+                    <div class="section-title">Edit Profile</div>
+
+                    <form th:action="@{/user/profile/update}" method="post" enctype="multipart/form-data">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>First Name</label>
+                                <input type="text" name="firstName"
+                                       th:value="${user != null ? user.firstName : ''}"
+                                       placeholder="Enter first name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Last Name</label>
+                                <input type="text" name="lastName"
+                                       th:value="${user != null ? user.lastName : ''}"
+                                       placeholder="Enter last name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Username</label>
+                                <input type="text" name="username"
+                                       th:value="${user != null ? user.username : ''}"
+                                       placeholder="Enter username" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" name="email"
+                                       th:value="${user != null ? user.email : ''}"
+                                       placeholder="Enter email" required>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label>Profile Image</label>
+                                <input type="file" name="profileImage" accept="image/*">
+                            </div>
+                        </div>
+
+                        <div class="actions" style="margin-top:18px;">
+                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="passwordSection" class="password-card hidden-section" style="margin-top:22px;">
+                    <div class="section-title">Change Password</div>
+
+                    <form th:action="@{/user/profile/change-password}" method="post">
+                        <div class="form-group">
+                            <label>Old Password</label>
+                            <div class="password-wrap">
+                                <input type="password" id="oldPassword" name="oldPassword" placeholder="Enter old password" required>
+                                <button class="eye-btn" type="button" onclick="togglePassword('oldPassword', this)">👁</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <div class="password-wrap">
+                                <input type="password" id="newPassword" name="newPassword" placeholder="Enter new password" required>
+                                <button class="eye-btn" type="button" onclick="togglePassword('newPassword', this)">👁</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <div class="password-wrap">
+                                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm new password" required>
+                                <button class="eye-btn" type="button" onclick="togglePassword('confirmPassword', this)">👁</button>
+                            </div>
+                        </div>
+
+                        <div class="actions" style="margin-top:18px;">
+                            <button type="submit" class="btn btn-success">Change Password</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") {
+            input.type = "text";
+            btn.textContent = "🙈";
+        } else {
+            input.type = "password";
+            btn.textContent = "👁";
+        }
+    }
+
+    function toggleSection(showId, hideId) {
+        const showSection = document.getElementById(showId);
+        const hideSection = document.getElementById(hideId);
+
+        if (hideSection) {
+            hideSection.classList.remove("show");
+        }
+
+        if (showSection) {
+            showSection.classList.toggle("show");
+        }
+    }
+</script>
+</body>
+</html>

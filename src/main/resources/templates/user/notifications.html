@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Notifications</title>
+    <link rel="stylesheet" th:href="@{/css/user.css}">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="user/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Notifications</div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom:8px;">Travel Alerts</h3>
+            <p class="subtext">Important booking updates, reminders and payment alerts will appear here.</p>
+        </div>
+
+        <div class="table-wrap" style="margin-top:20px;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Notification</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(notifications)}">
+                    <td colspan="3" class="empty-state">No notifications yet.</td>
+                </tr>
+
+                <tr th:each="n : ${notifications}">
+                    <td th:text="${n.message}"></td>
+
+                    <td th:text="${#temporals.format(n.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
+
+                    <td>
+                        <form th:action="@{/user/notifications/delete/{id}(id=${n.id})}" method="post">
+                            <button type="submit" class="btn btn-danger"
+                                    onclick="return confirm('Delete this notification?')">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

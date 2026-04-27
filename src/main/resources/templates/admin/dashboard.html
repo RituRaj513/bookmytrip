@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Dashboard</div>
+        </div>
+
+        <div class="grid">
+            <div class="card"><h3>Total Users</h3><h2 th:text="${totalUsers}">0</h2></div>
+            <div class="card"><h3>Total Bookings</h3><h2 th:text="${totalBookings}">0</h2></div>
+            <div class="card"><h3>Total Routes</h3><h2 th:text="${totalRoutes}">0</h2></div>
+            <div class="card"><h3>Total Schedules</h3><h2 th:text="${totalSchedules}">0</h2></div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Passenger</th>
+                    <th>Status</th>
+                    <th>Amount</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(recentBookings)}">
+                    <td colspan="4">No recent bookings</td>
+                </tr>
+
+                <tr th:each="booking, iter : ${recentBookings}">
+                    <td th:text="${iter.count}"></td>
+                    <td th:text="${booking.passengerName}"></td>
+                    <td th:text="${booking.status}"></td>
+                    <td th:text="${booking.amount}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

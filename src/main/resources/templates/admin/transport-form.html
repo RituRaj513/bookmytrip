@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Transport Form</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title" th:text="${transport.id != null} ? 'Edit Transport' : 'Add New Transport'">Transport Form</div>
+            <a class="btn btn-primary" th:href="@{/admin/transports}">Back to List</a>
+        </div>
+
+        <div class="form-box">
+            <form th:action="@{/admin/transports/save}" th:object="${transport}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-group">
+                    <label for="name">Transport Name</label>
+                    <input id="name" type="text" th:field="*{name}" placeholder="Enter transport name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="number">Transport Number</label>
+                    <input id="number" type="text" th:field="*{number}" placeholder="Enter transport number" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input id="category" type="text" th:field="*{category}" placeholder="AC Sleeper / Economy / 3A" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="type">Type</label>
+                    <select id="type" th:field="*{type}">
+                        <option value="">Select Type</option>
+                        <option value="BUS">BUS</option>
+                        <option value="TRAIN">TRAIN</option>
+                        <option value="FLIGHT">FLIGHT</option>
+                    </select>
+                </div>
+
+                <div class="actions" style="margin-top:20px;">
+                    <button class="btn btn-success" type="submit" th:text="${transport.id != null} ? 'Update Transport' : 'Save Transport'">Save</button>
+                    <a class="btn btn-danger" th:href="@{/admin/transports}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

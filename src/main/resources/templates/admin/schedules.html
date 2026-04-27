@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Schedules</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Schedules</div>
+            <a class="btn btn-primary" th:href="@{/admin/schedules/new}">+ Add Schedule</a>
+        </div>
+
+        <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Route</th>
+                    <th>Transport</th>
+                    <th>Date</th>
+                    <th>Departure</th>
+                    <th>Arrival</th>
+                    <th>Fare</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(schedules)}">
+                    <td colspan="8" class="empty-state">No schedules available.</td>
+                </tr>
+
+                <tr th:each="schedule, iter : ${schedules}">
+                    <td th:text="${iter.count}"></td>
+                    <td th:text="${schedule.route != null ? schedule.route.source + ' - ' + schedule.route.destination : 'N/A'}"></td>
+                    <td th:text="${schedule.transport != null ? schedule.transport.name : 'N/A'}"></td>
+                    <td th:text="${schedule.journeyDate != null ? schedule.journeyDate : 'N/A'}"></td>
+                    <td th:text="${schedule.departureTime != null ? schedule.departureTime : 'N/A'}"></td>
+                    <td th:text="${schedule.arrivalTime != null ? schedule.arrivalTime : 'N/A'}"></td>
+                    <td th:text="${schedule.fare != null ? '₹ ' + schedule.fare : '₹ 0'}"></td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-warning" th:href="@{'/admin/schedules/edit/' + ${schedule.id}}">Edit</a>
+                            <a class="btn btn-danger"
+                               th:href="@{'/admin/schedules/delete/' + ${schedule.id}}"
+                               onclick="return confirm('Are you sure you want to delete this schedule?')">
+                                Delete
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

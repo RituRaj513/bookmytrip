@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Booking Success</title>
+    <link rel="stylesheet" th:href="@{/css/user.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        .ticket-wrapper {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .ticket-card {
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border-radius: 24px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.14);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ticket-header {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            color: white;
+            padding: 28px;
+        }
+
+        .ticket-header h1 {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .ticket-body {
+            padding: 28px;
+        }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .ticket-info {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .ticket-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .ticket-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <div th:replace="user/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="ticket-wrapper">
+            <div class="ticket-card">
+                <div class="ticket-header">
+                    <div style="font-size:13px; font-weight:700; opacity:0.95;">Booking Confirmed</div>
+                    <h1>Your Ticket is Booked</h1>
+                    <p style="margin:0;">Your journey has been successfully confirmed.</p>
+                </div>
+
+                <div class="ticket-body">
+                    <div class="ticket-grid">
+                        <div class="ticket-info">
+                            <div class="ticket-label">Booking ID</div>
+                            <div class="ticket-value" th:text="${booking != null ? booking.id : 'BK1024'}">BK1024</div>
+                        </div>
+
+                        <div class="ticket-info">
+                            <div class="ticket-label">Passenger</div>
+                            <div class="ticket-value" th:text="${booking != null ? booking.passengerName : 'Ritu Raj'}">Ritu Raj</div>
+                        </div>
+
+                        <div class="ticket-info">
+                            <div class="ticket-label">Transport</div>
+                            <div class="ticket-value" th:text="${booking != null && booking.schedule != null && booking.schedule.transport != null ? booking.schedule.transport.name : 'Volvo Express'}">Volvo Express</div>
+                        </div>
+
+                        <div class="ticket-info">
+                            <div class="ticket-label">Route</div>
+                            <div class="ticket-value"
+                                 th:text="${booking != null && booking.schedule != null && booking.schedule.route != null ? booking.schedule.route.source + ' → ' + booking.schedule.route.destination : 'Delhi → Jaipur'}">
+                                Delhi → Jaipur
+                            </div>
+                        </div>
+
+                        <div class="ticket-info">
+                            <div class="ticket-label">Journey Date</div>
+                            <div class="ticket-value" th:text="${booking != null && booking.schedule != null ? booking.schedule.journeyDate : '2026-04-20'}">2026-04-20</div>
+                        </div>
+
+                        <div class="ticket-info">
+                            <div class="ticket-label">Seat No</div>
+                            <div class="ticket-value" th:text="${booking != null ? booking.seatNumber : 'B1'}">B1</div>
+                        </div>
+
+                        <div class="ticket-info">
+                            <div class="ticket-label">Departure</div>
+                            <div class="ticket-value" th:text="${booking != null && booking.schedule != null ? booking.schedule.departureTime : '08:00'}">08:00</div>
+                        </div>
+
+                        <div class="ticket-info">
+                            <div class="ticket-label">Fare</div>
+                            <div class="ticket-value" th:text="${booking != null ? '₹ ' + booking.amount : '₹ 1200'}">₹ 1200</div>
+                        </div>
+                    </div>
+
+                    <div class="ticket-actions">
+                        <a class="btn btn-success" th:href="@{/user/my-bookings}">Go to My Bookings</a>
+                        <a class="btn btn-primary"
+                           th:href="@{'/user/ticket/pdf/' + ${booking != null ? booking.id : 1}}">
+                            Download Ticket PDF
+                        </a>
+                        <a class="btn btn-warning" th:href="@{/user/dashboard}">Back to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

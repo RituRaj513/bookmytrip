@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Booking Details</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Booking Details</div>
+            <a class="btn btn-primary" th:href="@{/admin/bookings}">Back</a>
+        </div>
+
+        <div class="card">
+            <p><strong>ID:</strong> <span th:text="${booking.id}"></span></p>
+
+            <p><strong>Booking Reference:</strong>
+                <span th:text="${booking.bookingReference != null ? booking.bookingReference : 'N/A'}"></span>
+            </p>
+
+            <p><strong>User:</strong>
+                <span th:text="${booking.user != null ? ((booking.user.firstName != null ? booking.user.firstName : '') + ' ' + (booking.user.lastName != null ? booking.user.lastName : '')) : 'N/A'}"></span>
+            </p>
+
+            <p><strong>User Email:</strong>
+                <span th:text="${booking.user != null ? booking.user.email : 'N/A'}"></span>
+            </p>
+
+            <p><strong>Passenger:</strong>
+                <span th:text="${booking.passengerName != null ? booking.passengerName : 'N/A'}"></span>
+            </p>
+
+            <p><strong>Seat:</strong>
+                <span th:text="${booking.seatNumber != null ? booking.seatNumber : 'N/A'}"></span>
+            </p>
+
+            <p><strong>Seats Booked:</strong>
+                <span th:text="${booking.seatsBooked != null ? booking.seatsBooked : 0}"></span>
+            </p>
+
+            <p><strong>Amount:</strong>
+                <span th:text="'₹ ' + ${booking.amount}"></span>
+            </p>
+
+            <p><strong>Status:</strong>
+                <span th:text="${booking.status}"></span>
+            </p>
+
+            <hr style="margin:16px 0; border-color: rgba(255,255,255,0.08);">
+
+            <p><strong>Transport:</strong>
+                <span th:text="${booking.schedule != null and booking.schedule.transport != null ? booking.schedule.transport.name : 'N/A'}"></span>
+            </p>
+
+            <p><strong>Transport Type:</strong>
+                <span th:text="${booking.schedule != null and booking.schedule.transport != null ? booking.schedule.transport.type : 'N/A'}"></span>
+            </p>
+
+            <p><strong>Route:</strong>
+                <span th:text="${booking.schedule != null and booking.schedule.route != null ? booking.schedule.route.source + ' → ' + booking.schedule.route.destination : 'N/A'}"></span>
+            </p>
+
+            <p><strong>Journey Date:</strong>
+                <span th:text="${booking.schedule != null ? booking.schedule.journeyDate : 'N/A'}"></span>
+            </p>
+
+            <p><strong>Departure:</strong>
+                <span th:text="${booking.schedule != null ? booking.schedule.departureTime : 'N/A'}"></span>
+            </p>
+
+            <p><strong>Arrival:</strong>
+                <span th:text="${booking.schedule != null ? booking.schedule.arrivalTime : 'N/A'}"></span>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

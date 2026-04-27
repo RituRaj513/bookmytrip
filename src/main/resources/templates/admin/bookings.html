@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Bookings</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Bookings</div>
+        </div>
+
+        <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Booking Ref</th>
+                    <th>User</th>
+                    <th>Passenger</th>
+                    <th>Seat</th>
+                    <th>Status</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:if="${#lists.isEmpty(bookings)}">
+                    <td colspan="8" class="empty-state">No bookings found.</td>
+                </tr>
+
+                <tr th:each="booking, iter : ${bookings}">
+
+                    <!-- Serial Number -->
+                    <td th:text="${iter.count}"></td>
+
+                    <td th:text="${booking.bookingReference != null ? booking.bookingReference : 'N/A'}"></td>
+
+                    <td th:text="${booking.user != null ? ((booking.user.firstName != null ? booking.user.firstName : '') + ' ' + (booking.user.lastName != null ? booking.user.lastName : '')) : 'N/A'}"></td>
+
+                    <td th:text="${booking.passengerName != null ? booking.passengerName : 'N/A'}"></td>
+
+                    <td th:text="${booking.seatNumber != null ? booking.seatNumber : 'N/A'}"></td>
+
+                    <td>
+                        <span th:if="${booking.status == 'CONFIRMED'}" class="badge badge-success">CONFIRMED</span>
+                        <span th:if="${booking.status == 'CANCELLED'}" class="badge badge-danger">CANCELLED</span>
+                        <span th:if="${booking.status != 'CONFIRMED' and booking.status != 'CANCELLED'}"
+                              class="badge badge-warning"
+                              th:text="${booking.status}">PENDING</span>
+                    </td>
+
+                    <td th:text="'₹ ' + ${booking.amount}"></td>
+
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-primary" th:href="@{'/admin/bookings/' + ${booking.id}}">View</a>
+                            <a class="btn btn-danger"
+                               th:href="@{'/admin/bookings/delete/' + ${booking.id}}"
+                               onclick="return confirm('Delete this booking?')">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

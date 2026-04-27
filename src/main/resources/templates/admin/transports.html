@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Transports</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Manage Transports</div>
+            <a class="btn btn-primary" th:href="@{/admin/transports/new}">+ Add Transport</a>
+        </div>
+
+        <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+        <div class="card" style="margin-bottom: 20px;">
+            <h3 style="margin-bottom:8px;">Transport Management</h3>
+            <p style="color:#64748b;">
+            </p>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Number</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(transports)}">
+                    <td colspan="6" class="empty-state">No transports available.</td>
+                </tr>
+                <tr th:each="transport, iter : ${transports}">
+                    <td th:text="${iter.count}">1</td>
+                    <td th:text="${transport.name}">Volvo Express</td>
+                    <td th:text="${transport.number}">BUS101</td>
+                    <td th:text="${transport.category}">AC Sleeper</td>
+                    <td th:text="${transport.type}">BUS</td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-warning" th:href="@{'/admin/transports/edit/' + ${transport.id}}">Edit</a>
+                            <a class="btn btn-danger"
+                               th:href="@{'/admin/transports/delete/' + ${transport.id}}"
+                               onclick="return confirm('Are you sure you want to delete this transport?')">
+                                Delete
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

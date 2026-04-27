@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Book Ticket</title>
+    <link rel="stylesheet" th:href="@{/css/user.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        .booking-wrapper {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 22px;
+        }
+
+        .form-box-custom,
+        .booking-summary {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-box-custom h3,
+        .booking-summary h3 {
+            color: #0f172a;
+            margin-bottom: 18px;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            background: #f8fafc;
+            color: #0f172a;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #64748b;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
+        }
+
+        .seat-layout {
+            margin-top: 16px;
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .seat-layout h4 {
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 62px);
+            gap: 12px 22px;
+            justify-content: start;
+            margin-top: 14px;
+        }
+
+        .seat {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            background: #dbeafe;
+            color: #1d4ed8;
+            transition: 0.2s ease;
+        }
+
+        .seat:hover {
+            transform: translateY(-2px);
+        }
+
+        .seat.selected {
+            background: #22c55e;
+            color: white;
+        }
+
+        .seat.booked {
+            background: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .seat-legend {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .legend-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .selected-seat-text {
+            margin-top: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .summary-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            color: #0f172a;
+        }
+
+        .summary-box strong {
+            color: #0f172a;
+        }
+
+        .submit-btn-wrap {
+            margin-top: 18px;
+        }
+
+        @media (max-width: 900px) {
+            .booking-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <div th:replace="user/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Book Ticket</div>
+        </div>
+
+        <div class="booking-wrapper" th:if="${schedule != null}">
+
+            <div class="form-box-custom">
+                <h3>Passenger Details</h3>
+
+                <form th:action="@{'/user/payment/' + ${schedule.id}}" method="get" onsubmit="return validateSeatSelection()">
+                    <div class="form-group">
+                        <label>Passenger Name</label>
+                        <input type="text" name="passengerName" placeholder="Enter passenger name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select name="gender" required>
+                            <option value="">Select gender</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" name="age" min="1" placeholder="Enter age" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Seat Preference</label>
+                        <select name="seatPreference">
+                            <option>Window</option>
+                            <option>Aisle</option>
+                            <option>Any</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Travel Notes</label>
+                        <textarea name="notes" rows="4" placeholder="Enter any special note"></textarea>
+                    </div>
+
+                    <div class="seat-layout">
+                        <h4>Select Seat</h4>
+
+                        <div class="seat-legend">
+                            <div><span class="legend-box" style="background:#dbeafe;"></span>Available</div>
+                            <div><span class="legend-box" style="background:#22c55e;"></span>Selected</div>
+                            <div><span class="legend-box" style="background:#cbd5e1;"></span>Booked</div>
+                        </div>
+
+                        <div class="seat-grid">
+                            <button type="button" class="seat" onclick="selectSeat(this, 'A1')">A1</button>
+                            <button type="button" class="seat booked" disabled>A2</button>
+                            <button type="button" class="seat" onclick="selectSeat(this, 'A3')">A3</button>
+
+                            <button type="button" class="seat" onclick="selectSeat(this, 'B1')">B1</button>
+                            <button type="button" class="seat" onclick="selectSeat(this, 'B2')">B2</button>
+                            <button type="button" class="seat booked" disabled>B3</button>
+
+                            <button type="button" class="seat" onclick="selectSeat(this, 'C1')">C1</button>
+                            <button type="button" class="seat booked" disabled>C2</button>
+                            <button type="button" class="seat" onclick="selectSeat(this, 'C3')">C3</button>
+
+                            <button type="button" class="seat" onclick="selectSeat(this, 'D1')">D1</button>
+                            <button type="button" class="seat" onclick="selectSeat(this, 'D2')">D2</button>
+                            <button type="button" class="seat" onclick="selectSeat(this, 'D3')">D3</button>
+                        </div>
+
+                        <input type="hidden" name="selectedSeat" id="selectedSeat">
+                        <p class="selected-seat-text">
+                            Selected Seat:
+                            <span id="seatDisplay" style="color:#16a34a;">None</span>
+                        </p>
+                    </div>
+
+                    <div class="submit-btn-wrap">
+                        <button class="btn btn-success" type="submit">Continue to Payment</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="booking-summary">
+                <h3>Journey Summary</h3>
+
+                <div class="summary-box">
+                    <strong>Transport:</strong>
+                    <span th:text="${schedule.transport != null ? schedule.transport.name : 'N/A'}"></span>
+                </div>
+
+                <div class="summary-box">
+                    <strong>Type:</strong>
+                    <span th:text="${schedule.transport != null ? schedule.transport.type : 'N/A'}"></span>
+                </div>
+
+                <div class="summary-box">
+                    <strong>Route:</strong>
+                    <span th:text="${schedule.route != null ? schedule.route.source + ' → ' + schedule.route.destination : 'N/A'}"></span>
+                </div>
+
+                <div class="summary-box">
+                    <strong>Date:</strong>
+                    <span th:text="${schedule.journeyDate}"></span>
+                </div>
+
+                <div class="summary-box">
+                    <strong>Departure:</strong>
+                    <span th:text="${schedule.departureTime}"></span>
+                </div>
+
+                <div class="summary-box">
+                    <strong>Arrival:</strong>
+                    <span th:text="${schedule.arrivalTime}"></span>
+                </div>
+
+                <div class="summary-box">
+                    <strong>Fare:</strong>
+                    <span th:text="'₹ ' + ${schedule.fare}"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" th:if="${schedule == null}">
+            <h3 style="margin-bottom:10px;">Booking Not Available</h3>
+            <p class="subtext">Selected schedule is not available for booking.</p>
+            <a class="btn btn-primary" th:href="@{/}">Go Back</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function selectSeat(button, seatNo) {
+        document.querySelectorAll(".seat").forEach(seat => {
+            if (!seat.classList.contains("booked")) {
+                seat.classList.remove("selected");
+            }
+        });
+
+        button.classList.add("selected");
+        document.getElementById("selectedSeat").value = seatNo;
+        document.getElementById("seatDisplay").innerText = seatNo;
+    }
+
+    function validateSeatSelection() {
+        const seat = document.getElementById("selectedSeat").value;
+        if (!seat) {
+            alert("Please select a seat first.");
+            return false;
+        }
+        return true;
+    }
+</script>
+</body>
+</html>

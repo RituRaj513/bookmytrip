@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Routes</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Routes</div>
+            <a class="btn btn-primary" th:href="@{/admin/routes/new}">+ Add Route</a>
+        </div>
+        <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Source</th>
+                    <th>Destination</th>
+                    <th>Distance</th>
+                    <th>Fare</th>
+                    <th>Action</th>
+                </tr>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(routes)}">
+                    <td colspan="6" class="empty-state">No routes available.</td>
+                </tr>
+
+                <tr th:each="route, iter : ${routes}">
+                    <td th:text="${iter.count}"></td>
+                    <td th:text="${route.source}"></td>
+                    <td th:text="${route.destination}"></td>
+                    <td th:text="${route.distanceKm}"></td>
+                    <td th:text="${route.baseFare}"></td>
+                    <td>
+                        <a class="btn btn-warning" th:href="@{'/admin/routes/edit/' + ${route.id}}">Edit</a>
+                        <a class="btn btn-danger" th:href="@{'/admin/routes/delete/' + ${route.id}}">Delete</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

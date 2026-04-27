@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>User Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/user.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        .menu-toggle {
+            display: inline-block;
+            font-size: 24px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: white;
+            cursor: pointer;
+            border-radius: 12px;
+            padding: 8px 12px;
+        }
+
+        .layout.collapsed .sidebar {
+            width: 0;
+            min-width: 0;
+            padding: 0;
+            overflow: hidden;
+            border-right: none;
+        }
+
+        .layout.collapsed .main {
+            margin-left: 0;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: -280px;
+                width: 260px;
+                height: 100%;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .layout.collapsed .sidebar {
+                left: -280px;
+                width: 260px;
+                padding: 24px 18px;
+                overflow: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout" id="layout">
+    <div th:replace="user/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <button class="menu-toggle" type="button" onclick="toggleSidebar()">☰</button>
+            <div class="page-title">Dashboard</div>
+        </div>
+
+        <div class="hero">
+            <div class="hero-card">
+                <h1>
+                    Welcome,
+                    <span th:text="${user != null ? user.firstName : 'User'}">User</span>
+                </h1>
+
+                <p></p>
+
+                <div class="actions" style="margin-top:18px;">
+                    <a class="btn btn-primary" th:href="@{/user/my-bookings}">My Bookings</a>
+                </div>
+            </div>
+        </div>
+        <div class="quick-grid">
+            <a th:href="@{/user/profile}" class="quick-card">
+                <h3>Profile</h3>
+                <p>Check and manage your profile details and account information.</p>
+            </a>
+
+            <a th:href="@{/user/my-bookings}" class="quick-card">
+                <h3>Bookings</h3>
+                <p>Track your recent bookings and review travel confirmations.</p>
+            </a>
+
+            <a th:href="@{/user/notifications}" class="quick-card">
+                <h3>Notifications</h3>
+                <p>Stay updated with reminders, alerts and booking changes.</p>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        const layout = document.getElementById("layout");
+        const sidebar = document.querySelector(".sidebar");
+
+        if (window.innerWidth <= 768) {
+            sidebar.classList.toggle("active");
+        } else {
+            layout.classList.toggle("collapsed");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const links = document.querySelectorAll(".nav-link");
+        const sidebar = document.querySelector(".sidebar");
+
+        links.forEach(link => {
+            link.addEventListener("click", function () {
+                if (window.innerWidth <= 768 && sidebar) {
+                    sidebar.classList.remove("active");
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

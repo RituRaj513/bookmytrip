@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Error | BookMyTrip</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:"Segoe UI", Arial, sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:
+                    radial-gradient(circle at top left, rgba(59,130,246,0.18), transparent 28%),
+                    radial-gradient(circle at bottom right, rgba(6,182,212,0.16), transparent 30%),
+                    linear-gradient(135deg, #0f172a, #1e293b 45%, #0f172a);
+            color:#e5eef8;
+            padding:20px;
+        }
+
+        .error-card{
+            width:min(700px, 100%);
+            background:rgba(255,255,255,0.08);
+            border:1px solid rgba(255,255,255,0.10);
+            border-radius:28px;
+            padding:42px 30px;
+            text-align:center;
+            box-shadow:0 22px 50px rgba(0,0,0,0.22);
+            backdrop-filter:blur(18px);
+        }
+
+        .error-code{
+            font-size:92px;
+            font-weight:900;
+            color:white;
+            line-height:1;
+            margin-bottom:12px;
+        }
+
+        .error-title{
+            font-size:32px;
+            color:white;
+            margin-bottom:12px;
+        }
+
+        .error-text{
+            color:#cbd5e1;
+            font-size:17px;
+            line-height:1.8;
+            max-width:520px;
+            margin:0 auto 24px;
+        }
+
+        .actions{
+            display:flex;
+            justify-content:center;
+            gap:12px;
+            flex-wrap:wrap;
+        }
+
+        .btn{
+            text-decoration:none;
+            display:inline-block;
+            padding:12px 18px;
+            border-radius:14px;
+            font-weight:700;
+            transition:.25s ease;
+        }
+
+        .btn-primary{
+            background:linear-gradient(135deg, #2563eb, #06b6d4);
+            color:white;
+            box-shadow:0 10px 25px rgba(37,99,235,0.25);
+        }
+
+        .btn-dark{
+            background:rgba(255,255,255,0.08);
+            color:white;
+            border:1px solid rgba(255,255,255,0.12);
+        }
+
+        .btn:hover{
+            transform:translateY(-2px);
+        }
+
+        @media (max-width: 768px){
+            .error-code{
+                font-size:68px;
+            }
+
+            .error-title{
+                font-size:26px;
+            }
+
+            .error-text{
+                font-size:15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="error-card">
+    <div class="error-code">404</div>
+    <div class="error-title">Oops! Page Not Found</div>
+    <div class="error-text">
+        The page you are trying to access does not exist, has been moved, or is temporarily unavailable.
+        Please go back to the homepage and continue your booking journey.
+    </div>
+
+    <div class="actions">
+        <a th:href="@{/}" class="btn btn-primary">Go to Home</a>
+        <a th:href="@{/login}" class="btn btn-dark">Login</a>
+    </div>
+</div>
+
+</body>
+</html>

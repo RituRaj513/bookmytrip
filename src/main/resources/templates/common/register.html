@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BookMyTrip | Register</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+        body{
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            padding:30px 0;
+        }
+        .wrap{text-align:center;}
+        .app-title{
+            color:#fff;
+            font-size:30px;
+            font-weight:800;
+            margin-bottom:16px;
+            letter-spacing:1px;
+            text-shadow:0 10px 25px rgba(0,0,0,.25);
+        }
+        .box{
+            width:430px;
+            padding:35px;
+            border-radius:20px;
+            background:rgba(47,54,64,.92);
+            box-shadow:0 20px 50px rgba(0,0,0,.5);
+            backdrop-filter:blur(10px);
+            color:white;
+            transform:translateY(0);
+            transition:.25s ease;
+        }
+        .box:hover{transform:translateY(-4px);}
+        h2{margin-bottom:6px;}
+        .subtitle{font-size:13px;color:#b2bec3;margin-bottom:18px;}
+        .input-group{margin-bottom:12px;}
+        .input-group input,.input-group select{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            background:#1f2a36;
+            color:white;
+            outline:none;
+        }
+        .input-group input:focus,.input-group select:focus{
+            border:1px solid #00a8ff;
+            box-shadow:0 0 10px rgba(0,168,255,.35);
+        }
+        button{
+            width:100%;
+            padding:13px;
+            border:none;
+            border-radius:12px;
+            margin-top:12px;
+            cursor:pointer;
+            font-size:14px;
+            color:white;
+            background:linear-gradient(135deg,#00a8ff,#0077ff);
+            font-weight:600;
+            transition:.3s ease;
+            box-shadow:0 10px 25px rgba(0,0,0,.3);
+        }
+
+        button:hover{
+            transform:translateY(-3px);
+            box-shadow:0 15px 30px rgba(0,0,0,.4);
+        }
+        .success{color:#00ffcc;}
+        .error{color:#ff6b6b;}
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+    <div class="app-title">BookMyTrip</div>
+
+    <div class="box">
+        <h2>Create Account</h2>
+        <p class="subtitle">Verify your email with OTP to continue</p>
+
+        <form id="registerForm">
+            <div class="input-group">
+                <input type="text" id="firstName" placeholder="First Name" required>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="lastName" placeholder="Last Name" required>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Username" required>
+            </div>
+
+            <div class="input-group">
+                <input type="email" id="email" placeholder="Email Address" required>
+            </div>
+
+            <div class="input-group">
+                <select id="role" required>
+                    <option value="">Select Role</option>
+                    <option value="USER">User</option>
+                    <option value="ADMIN">Admin</option>
+                </select>
+            </div>
+
+            <button type="button" id="otpBtn" onclick="sendOTP()">Send OTP</button>
+
+            <div class="input-group">
+                <input type="text" id="otp" placeholder="Enter OTP">
+            </div>
+
+            <button type="button" id="registerBtn" onclick="verifyOTPAndRegister()">Verify OTP & Register</button>
+            <button type="button" class="secondary-btn" onclick="goLogin()">Go to Login</button>
+        </form>
+
+        <div id="msg" class="msg"></div>
+    </div>
+</div>
+
+<script>
+
+    let userData = {};
+
+    function showMsg(text, type){
+        const msg = document.getElementById("msg");
+        msg.className = "msg " + type;
+        msg.innerText = text;
+    }
+
+    // 🔥 BUTTON LOADING
+    function setLoading(btn, text){
+        btn.innerText = text;
+        btn.disabled = true;
+        btn.style.opacity = "0.7";
+    }
+
+    function resetBtn(btn, text){
+        btn.innerText = text;
+        btn.disabled = false;
+        btn.style.opacity = "1";
+    }
+
+    // ================= SEND OTP =================
+    async function sendOTP(){
+
+        const btn = document.getElementById("otpBtn");
+
+        const firstName = document.getElementById("firstName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        const username = document.getElementById("username").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const role = document.getElementById("role").value;
+
+        if(!firstName || !lastName || !username || !email || !role){
+            showMsg("Fill all fields", "error");
+            return;
+        }
+
+        userData = { firstName, lastName, username, email, role };
+
+        setLoading(btn, "⏳ Sending OTP...");
+
+        try{
+            const response = await fetch("/auth/send-otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    email: email,
+                    username: username
+                })
+            });
+
+            const data = await response.json();
+
+            if(response.ok){
+                showMsg("✅ OTP sent to your email", "success");
+            } else {
+                showMsg(data.message || "Failed", "error");
+            }
+
+        } catch(e){
+            showMsg("Server error", "error");
+        }
+
+        resetBtn(btn, "Send OTP");
+    }
+
+    // ================= VERIFY OTP =================
+    async function verifyOTPAndRegister(){
+
+        const btn = document.getElementById("registerBtn");
+        const otp = document.getElementById("otp").value.trim();
+
+        if(!otp){
+            showMsg("Enter OTP", "error");
+            return;
+        }
+
+        setLoading(btn, "⏳ Verifying...");
+
+        try{
+            const response = await fetch("/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    ...userData,
+                    otp: otp
+                })
+            });
+
+            const data = await response.json();
+
+            if(response.ok){
+                showMsg("🎉 Registered! Password sent to mail", "success");
+
+                setTimeout(()=>{
+                    window.location.href="/login";
+                },1500);
+
+            } else {
+                showMsg(data.message || "❌ Invalid OTP", "error");
+            }
+
+        } catch(e){
+            showMsg("Server error", "error");
+        }
+
+        resetBtn(btn, "Verify OTP & Register");
+    }
+
+    function goLogin(){
+        window.location.href="/login";
+    }
+
+</script>
+
+</body>
+</html>
