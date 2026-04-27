@@ -1,6 +1,7 @@
 package com.bookmytrip.booking.controller;
 
 import com.bookmytrip.booking.model.Booking;
+import com.bookmytrip.booking.service.EmailService;
 import com.bookmytrip.booking.model.Notification;
 import com.bookmytrip.booking.model.Schedule;
 import com.bookmytrip.booking.model.User;
@@ -31,17 +32,21 @@ public class UserController {
     private final BookingRepository bookingRepository;
     private final PasswordEncoder passwordEncoder;
     private final NotificationService notificationService;
+    private final EmailService emailService;
 
     public UserController(UserRepository userRepository,
                           ScheduleRepository scheduleRepository,
                           BookingRepository bookingRepository,
                           PasswordEncoder passwordEncoder,
-                          NotificationService notificationService) {
+                          NotificationService notificationService,
+                          EmailService emailService) {
+
         this.userRepository = userRepository;
         this.scheduleRepository = scheduleRepository;
         this.bookingRepository = bookingRepository;
         this.passwordEncoder = passwordEncoder;
         this.notificationService = notificationService;
+        this.emailService = emailService;
     }
 
     @GetMapping("/dashboard")
@@ -286,6 +291,19 @@ public class UserController {
         Schedule schedule = scheduleRepository.findById(id).orElse(null);
         if (schedule == null) return "redirect:/";
 
+        if (selectedSeat == null || selectedSeat.isBlank()) {
+            model.addAttribute("error", "Please select a seat first.");
+            return "redirect:/user/booking-page/" + id;
+        }
+
+        boolean seatAlreadyBooked =
+                bookingRepository.existsByScheduleIdAndSeatNumberAndStatus(id, selectedSeat, "CONFIRMED");
+
+        if (seatAlreadyBooked) {
+            model.addAttribute("error", "This seat is already booked. Please select another seat.");
+            return "redirect:/user/booking-page/" + id;
+        }
+
         Booking booking = new Booking();
         booking.setUser(user);
         booking.setSchedule(schedule);
@@ -297,6 +315,7 @@ public class UserController {
         booking.setBookingReference("BMT-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
 
         bookingRepository.save(booking);
+        emailService.sendTicketEmail(user.getEmail(), booking);
 
         notificationService.createNotification(
                 user,
@@ -319,6 +338,15 @@ public class UserController {
 
         Schedule schedule = scheduleRepository.findById(id).orElse(null);
         model.addAttribute("schedule", schedule);
+
+        List<Booking> confirmedBookings =
+                bookingRepository.findByScheduleIdAndStatus(id, "CONFIRMED");
+
+        List<String> bookedSeats = confirmedBookings.stream()
+                .map(Booking::getSeatNumber)
+                .toList();
+
+        model.addAttribute("bookedSeats", bookedSeats);
 
         return "user/booking-page";
     }

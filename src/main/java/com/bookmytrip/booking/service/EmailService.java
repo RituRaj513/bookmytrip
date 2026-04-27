@@ -1,5 +1,6 @@
 package com.bookmytrip.booking.service;
 
+import com.bookmytrip.booking.model.Booking;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -48,6 +49,61 @@ public class EmailService {
                         "Your OTP to reset password is:\n\n" +
                         "👉 " + otp + "\n\n" +
                         "Valid for 5 minutes.\n\n" +
+                        "— BookMyTrip Team"
+        );
+
+        mailSender.send(message);
+    }
+
+    // ================= TICKET MAIL =================
+    public void sendTicketEmail(String toEmail, Booking booking) {
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(toEmail);
+        message.setSubject("BookMyTrip Ticket Confirmed - " + booking.getBookingReference());
+
+        String busName = "-";
+        String route = "-";
+        String journeyDate = "-";
+        String departureTime = "-";
+
+        if (booking.getSchedule() != null) {
+
+            if (booking.getSchedule().getTransport() != null) {
+                busName = booking.getSchedule().getTransport().toString();
+            }
+
+            if (booking.getSchedule().getRoute() != null) {
+                route = booking.getSchedule().getRoute().getSource()
+                        + " to "
+                        + booking.getSchedule().getRoute().getDestination();
+            }
+
+            if (booking.getSchedule().getJourneyDate() != null) {
+                journeyDate = booking.getSchedule().getJourneyDate().toString();
+            }
+
+            if (booking.getSchedule().getDepartureTime() != null) {
+                departureTime = booking.getSchedule().getDepartureTime().toString();
+            }
+        }
+
+        message.setText(
+                "Hello " + booking.getPassengerName() + ",\n\n" +
+                        "🎉 Your ticket has been confirmed!\n\n" +
+
+                        "Booking Reference: " + booking.getBookingReference() + "\n" +
+                        "Passenger Name: " + booking.getPassengerName() + "\n" +
+                        "Bus: " + busName + "\n" +
+                        "Route: " + route + "\n" +
+                        "Journey Date: " + journeyDate + "\n" +
+                        "Departure Time: " + departureTime + "\n" +
+                        "Seat Number: " + booking.getSeatNumber() + "\n" +
+                        "Amount: ₹" + booking.getAmount() + "\n" +
+                        "Status: " + booking.getStatus() + "\n\n" +
+
+                        "Please reach the boarding point 20 minutes before departure.\n\n" +
+                        "Happy Journey 🚍\n" +
                         "— BookMyTrip Team"
         );
 

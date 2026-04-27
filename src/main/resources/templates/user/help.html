@@ -42,7 +42,60 @@
             <p>Email: support@bookmytrip.com</p>
             <p>Phone: +91 99999 99999</p>
         </div>
+
+        <div class="card" style="max-width:700px; margin-top:20px;">
+            <h3>AI Assistant 🤖</h3>
+            <p class="subtext">
+                Ask anything about booking, cancellation, refund, payment or ticket.
+            </p>
+
+            <input type="text" id="aiInput"
+                   placeholder="Type your question..."
+                   style="width:100%; padding:12px; border-radius:12px; margin-top:10px;
+                   border:1px solid rgba(255,255,255,0.15); background:#111827; color:white; outline:none;">
+
+            <button type="button" onclick="askAI()"
+                    class="btn btn-primary" style="margin-top:12px;">
+                Ask AI
+            </button>
+
+            <div id="aiResponse"
+                 style="margin-top:15px; padding:12px; border-radius:12px;
+                 background:#0f172a; color:white;">
+                AI reply will appear here...
+            </div>
+        </div>
     </div>
 </div>
+
+<script>
+    function askAI() {
+        const msg = document.getElementById("aiInput").value;
+        const responseBox = document.getElementById("aiResponse");
+
+        if (!msg.trim()) {
+            responseBox.innerText = "Please type your question.";
+            return;
+        }
+
+        responseBox.innerText = "Thinking...";
+
+        fetch('/api/ai/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(msg)
+        })
+            .then(res => res.text())
+            .then(data => {
+                responseBox.innerText = data;
+            })
+            .catch(() => {
+                responseBox.innerText = "AI error. Please try again.";
+            });
+    }
+</script>
+
 </body>
 </html>

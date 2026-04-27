@@ -6,164 +6,61 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>
-        .booking-wrapper {
-            display: grid;
-            grid-template-columns: 1.2fr 0.8fr;
-            gap: 22px;
+        .booking-wrapper { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 22px; }
+        .form-box-custom, .booking-summary {
+            background: #ffffff; border-radius: 22px; padding: 24px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.12); border: 1px solid #e2e8f0;
         }
-
-        .form-box-custom,
-        .booking-summary {
-            background: #ffffff;
-            border-radius: 22px;
-            padding: 24px;
-            box-shadow: 0 16px 40px rgba(0,0,0,0.12);
-            border: 1px solid #e2e8f0;
+        .form-box-custom h3, .booking-summary h3 {
+            color: #0f172a; margin-bottom: 18px; font-size: 24px; font-weight: 800;
         }
-
-        .form-box-custom h3,
-        .booking-summary h3 {
-            color: #0f172a;
-            margin-bottom: 18px;
-            font-size: 24px;
-            font-weight: 800;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
+        .form-group { margin-bottom: 18px; }
         .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #334155;
-            font-weight: 700;
-            font-size: 15px;
+            display: block; margin-bottom: 8px; color: #334155; font-weight: 700; font-size: 15px;
         }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 13px 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 14px;
-            background: #f8fafc;
-            color: #0f172a;
-            outline: none;
-            font-size: 14px;
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 13px 14px; border: 1px solid #cbd5e1;
+            border-radius: 14px; background: #f8fafc; color: #0f172a; outline: none; font-size: 14px;
         }
-
-        .form-group input::placeholder,
-        .form-group textarea::placeholder {
-            color: #64748b;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            border-color: #38bdf8;
-            box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
-        }
-
         .seat-layout {
-            margin-top: 16px;
-            padding: 18px;
-            background: #f8fafc;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
+            margin-top: 16px; padding: 18px; background: #f8fafc;
+            border-radius: 16px; border: 1px solid #e2e8f0;
         }
-
-        .seat-layout h4 {
-            color: #0f172a;
-            margin-bottom: 10px;
-        }
-
         .seat-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 62px);
-            gap: 12px 22px;
-            justify-content: start;
-            margin-top: 14px;
+            display: grid; grid-template-columns: repeat(3, 62px);
+            gap: 12px 22px; justify-content: start; margin-top: 14px;
         }
-
         .seat {
-            width: 54px;
-            height: 54px;
-            border-radius: 14px;
-            border: none;
-            font-weight: 800;
-            cursor: pointer;
-            background: #dbeafe;
-            color: #1d4ed8;
-            transition: 0.2s ease;
+            width: 54px; height: 54px; border-radius: 14px; border: none;
+            font-weight: 800; cursor: pointer; background: #dbeafe;
+            color: #1d4ed8; transition: 0.2s ease;
         }
-
-        .seat:hover {
-            transform: translateY(-2px);
-        }
-
-        .seat.selected {
-            background: #22c55e;
-            color: white;
-        }
-
-        .seat.booked {
+        .seat:hover { transform: translateY(-2px); }
+        .seat.selected { background: #22c55e; color: white; }
+        .seat.booked, .seat:disabled {
             background: #cbd5e1;
             color: #64748b;
             cursor: not-allowed;
+            transform: none;
         }
-
         .seat-legend {
-            display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-            font-size: 14px;
-            color: #334155;
+            display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; color: #334155;
         }
-
         .legend-box {
-            width: 14px;
-            height: 14px;
-            border-radius: 4px;
-            display: inline-block;
-            margin-right: 6px;
+            width: 14px; height: 14px; border-radius: 4px; display: inline-block; margin-right: 6px;
         }
-
-        .selected-seat-text {
-            margin-top: 14px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
+        .selected-seat-text { margin-top: 14px; font-weight: 700; color: #0f172a; }
         .summary-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 14px;
-            margin-bottom: 12px;
-            color: #0f172a;
+            background: #f8fafc; border: 1px solid #e2e8f0;
+            border-radius: 14px; padding: 14px; margin-bottom: 12px; color: #0f172a;
         }
-
-        .summary-box strong {
-            color: #0f172a;
-        }
-
-        .submit-btn-wrap {
-            margin-top: 18px;
-        }
-
-        @media (max-width: 900px) {
-            .booking-wrapper {
-                grid-template-columns: 1fr;
-            }
-        }
+        @media (max-width: 900px) { .booking-wrapper { grid-template-columns: 1fr; } }
     </style>
 </head>
+
 <body>
 <div class="layout">
-    <div th:replace="user/fragments :: sidebar"></div>
+    <div th:replace="~{user/fragments :: sidebar}"></div>
 
     <div class="main">
         <div class="topbar">
@@ -175,7 +72,9 @@
             <div class="form-box-custom">
                 <h3>Passenger Details</h3>
 
-                <form th:action="@{'/user/payment/' + ${schedule.id}}" method="get" onsubmit="return validateSeatSelection()">
+                <form th:action="@{'/user/payment/' + ${schedule.id}}" method="get"
+                      onsubmit="return validateSeatSelection()">
+
                     <div class="form-group">
                         <label>Passenger Name</label>
                         <input type="text" name="passengerName" placeholder="Enter passenger name" required>
@@ -185,9 +84,9 @@
                         <label>Gender</label>
                         <select name="gender" required>
                             <option value="">Select gender</option>
-                            <option>Male</option>
-                            <option>Female</option>
-                            <option>Other</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
                         </select>
                     </div>
 
@@ -199,9 +98,9 @@
                     <div class="form-group">
                         <label>Seat Preference</label>
                         <select name="seatPreference">
-                            <option>Window</option>
-                            <option>Aisle</option>
-                            <option>Any</option>
+                            <option value="Window">Window</option>
+                            <option value="Aisle">Aisle</option>
+                            <option value="Any">Any</option>
                         </select>
                     </div>
 
@@ -220,24 +119,69 @@
                         </div>
 
                         <div class="seat-grid">
-                            <button type="button" class="seat" onclick="selectSeat(this, 'A1')">A1</button>
-                            <button type="button" class="seat booked" disabled>A2</button>
-                            <button type="button" class="seat" onclick="selectSeat(this, 'A3')">A3</button>
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('A1')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('A1')}"
+                                    data-seat="A1" onclick="selectSeat(this,'A1')">A1</button>
 
-                            <button type="button" class="seat" onclick="selectSeat(this, 'B1')">B1</button>
-                            <button type="button" class="seat" onclick="selectSeat(this, 'B2')">B2</button>
-                            <button type="button" class="seat booked" disabled>B3</button>
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('A2')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('A2')}"
+                                    data-seat="A2" onclick="selectSeat(this,'A2')">A2</button>
 
-                            <button type="button" class="seat" onclick="selectSeat(this, 'C1')">C1</button>
-                            <button type="button" class="seat booked" disabled>C2</button>
-                            <button type="button" class="seat" onclick="selectSeat(this, 'C3')">C3</button>
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('A3')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('A3')}"
+                                    data-seat="A3" onclick="selectSeat(this,'A3')">A3</button>
 
-                            <button type="button" class="seat" onclick="selectSeat(this, 'D1')">D1</button>
-                            <button type="button" class="seat" onclick="selectSeat(this, 'D2')">D2</button>
-                            <button type="button" class="seat" onclick="selectSeat(this, 'D3')">D3</button>
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('B1')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('B1')}"
+                                    data-seat="B1" onclick="selectSeat(this,'B1')">B1</button>
+
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('B2')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('B2')}"
+                                    data-seat="B2" onclick="selectSeat(this,'B2')">B2</button>
+
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('B3')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('B3')}"
+                                    data-seat="B3" onclick="selectSeat(this,'B3')">B3</button>
+
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('C1')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('C1')}"
+                                    data-seat="C1" onclick="selectSeat(this,'C1')">C1</button>
+
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('C2')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('C2')}"
+                                    data-seat="C2" onclick="selectSeat(this,'C2')">C2</button>
+
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('C3')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('C3')}"
+                                    data-seat="C3" onclick="selectSeat(this,'C3')">C3</button>
+
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('D1')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('D1')}"
+                                    data-seat="D1" onclick="selectSeat(this,'D1')">D1</button>
+
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('D2')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('D2')}"
+                                    data-seat="D2" onclick="selectSeat(this,'D2')">D2</button>
+
+                            <button type="button" class="seat"
+                                    th:classappend="${bookedSeats != null and bookedSeats.contains('D3')} ? ' booked' : ''"
+                                    th:disabled="${bookedSeats != null and bookedSeats.contains('D3')}"
+                                    data-seat="D3" onclick="selectSeat(this,'D3')">D3</button>
                         </div>
 
                         <input type="hidden" name="selectedSeat" id="selectedSeat">
+
                         <p class="selected-seat-text">
                             Selected Seat:
                             <span id="seatDisplay" style="color:#16a34a;">None</span>
@@ -293,15 +237,19 @@
         <div class="card" th:if="${schedule == null}">
             <h3 style="margin-bottom:10px;">Booking Not Available</h3>
             <p class="subtext">Selected schedule is not available for booking.</p>
-            <a class="btn btn-primary" th:href="@{/}">Go Back</a>
+            <a class="btn btn-primary" th:href="@{/user/dashboard}">Go Back</a>
         </div>
     </div>
 </div>
 
 <script>
     function selectSeat(button, seatNo) {
+        if (button.classList.contains("booked") || button.disabled) {
+            return;
+        }
+
         document.querySelectorAll(".seat").forEach(seat => {
-            if (!seat.classList.contains("booked")) {
+            if (!seat.classList.contains("booked") && !seat.disabled) {
                 seat.classList.remove("selected");
             }
         });

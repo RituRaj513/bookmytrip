@@ -9,18 +9,24 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@Table(name = "bookings")
+@Table(
+        name = "bookings",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_schedule_seat",
+                        columnNames = {"schedule_id", "seat_number"}
+                )
+        }
+)
 public class Booking {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Booking reference like BMT-1001
     @Column(unique = true)
     private String bookingReference;
 
-    // Booking date/time
     private LocalDateTime bookingDate;
 
     @ManyToOne
@@ -33,22 +39,17 @@ public class Booking {
 
     private String passengerName;
 
-    // Selected seat like A1, B2
+    @Column(name = "seat_number")
     private String seatNumber;
 
-    // Total booked seats
     private Integer seatsBooked;
 
-    // Total amount
     private Double amount;
 
-    // CONFIRMED / CANCELLED / PENDING
     private String status;
 
-    // Refund amount after cancellation
     private Double refundAmount;
 
-    // Cancellation date/time
     private LocalDateTime cancelledAt;
 
     @PrePersist
