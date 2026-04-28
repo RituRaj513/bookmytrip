@@ -145,8 +145,6 @@
                             <select name="seatPreference" id="seatPreference" onchange="updateFare()">
                                 <option value="Window">Window</option>
                                 <option value="Aisle">Aisle</option>
-                                <option value="Sleeper Lower">Sleeper Lower</option>
-                                <option value="Sleeper Upper">Sleeper Upper</option>
                                 <option value="Any">Any</option>
                             </select>
                         </div>
@@ -319,6 +317,23 @@
         return type.includes("train");
     }
 
+    function updateBusPreferenceOptions() {
+        const selectedBusType = document.querySelector("input[name='busSeatType']:checked").value;
+        const seatPreference = document.getElementById("seatPreference");
+
+        seatPreference.innerHTML = "";
+
+        if (selectedBusType === "Sleeper") {
+            seatPreference.innerHTML += '<option value="Sleeper Lower">Sleeper Lower</option>';
+            seatPreference.innerHTML += '<option value="Sleeper Upper">Sleeper Upper</option>';
+            seatPreference.innerHTML += '<option value="Any">Any</option>';
+        } else {
+            seatPreference.innerHTML += '<option value="Window">Window</option>';
+            seatPreference.innerHTML += '<option value="Aisle">Aisle</option>';
+            seatPreference.innerHTML += '<option value="Any">Any</option>';
+        }
+    }
+
     function clearSelection() {
         document.querySelectorAll(".seat").forEach(seat => {
             if (!seat.classList.contains("booked") && !seat.disabled) {
@@ -343,17 +358,26 @@
         if (isTrain()) {
             document.getElementById("busOptions").style.display = "none";
             document.getElementById("trainOptions").style.display = "block";
-            trainLayout.style.display = "grid";
-            document.getElementById("layoutTitle").innerText = "Select Train Berth";
+
+            trainLayout.style.display = "none";
+            document.querySelector(".seat-layout").style.display = "none";
+
+            document.getElementById("selectedSeat").value = "AUTO_ALLOCATED";
+            document.getElementById("seatDisplay").innerText = "Auto allocated";
+
             document.getElementById("selectedSeatType").value = "Train Berth";
             document.getElementById("selectedCategory").value = document.getElementById("trainClass").value;
+
         } else {
+            document.querySelector(".seat-layout").style.display = "block";
             document.getElementById("trainOptions").style.display = "none";
             document.getElementById("busOptions").style.display = "block";
 
             const selectedBusType = document.querySelector("input[name='busSeatType']:checked").value;
             document.getElementById("selectedSeatType").value = selectedBusType;
             document.getElementById("selectedCategory").value = selectedBusType;
+
+            updateBusPreferenceOptions();
 
             if (selectedBusType === "Sleeper") {
                 busSleeperLayout.style.display = "grid";
@@ -431,11 +455,18 @@
     }
 
     function validateSeatSelection() {
+        if (isTrain()) {
+            document.getElementById("selectedSeat").value = "AUTO_ALLOCATED";
+            updateFare();
+            return true;
+        }
+
         const seat = document.getElementById("selectedSeat").value;
         if (!seat) {
-            alert("Please select a seat or berth first.");
+            alert("Please select a seat first.");
             return false;
         }
+
         updateFare();
         return true;
     }
