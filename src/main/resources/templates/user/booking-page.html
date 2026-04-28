@@ -22,6 +22,14 @@
             width: 100%; padding: 13px 14px; border: 1px solid #cbd5e1;
             border-radius: 14px; background: #f8fafc; color: #0f172a; outline: none; font-size: 14px;
         }
+
+        .option-tabs { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+        .option-tabs label {
+            border:1px solid #cbd5e1; padding:12px 16px; border-radius:14px;
+            background:#f8fafc; cursor:pointer; font-weight:800; color:#334155;
+        }
+        .option-tabs input { width:auto; margin-right:7px; }
+
         .seat-layout {
             margin-top: 16px; padding: 18px; background: #f8fafc;
             border-radius: 16px; border: 1px solid #e2e8f0;
@@ -33,20 +41,40 @@
             justify-content: start;
             margin-top: 14px;
         }
-
-        .aisle {
-            width: 40px;
+        .sleeper-grid {
+            display: grid;
+            grid-template-columns: 92px 92px 44px 92px;
+            gap: 12px;
+            justify-content: start;
+            margin-top: 14px;
         }
+        .train-grid {
+            display: grid;
+            grid-template-columns: 82px 82px 82px 44px 82px 82px;
+            gap: 12px;
+            justify-content: start;
+            margin-top: 14px;
+        }
+        .aisle { width: 40px; }
+
         .seat {
-            width: 54px; height: 54px; border-radius: 14px; border: none;
+            min-width: 54px; height: 54px; border-radius: 14px; border: none;
             font-weight: 800; cursor: pointer; background: #dbeafe;
-            color: #1d4ed8; transition: 0.2s ease;
+            color: #1d4ed8; transition: 0.2s ease; padding: 5px;
+        }
+        .sleeper {
+            min-width: 88px; height: 54px; border-radius: 14px;
+            background:#ede9fe; color:#6d28d9;
+        }
+        .train-seat {
+            min-width: 78px; height: 54px; border-radius: 14px;
+            background:#e0f2fe; color:#0369a1;
         }
         .seat:hover { transform: translateY(-2px); }
-        .seat.selected { background: #22c55e; color: white; }
+        .seat.selected { background: #22c55e !important; color: white !important; }
         .seat.booked, .seat:disabled {
-            background: #cbd5e1;
-            color: #64748b;
+            background: #cbd5e1 !important;
+            color: #64748b !important;
             cursor: not-allowed;
             transform: none;
         }
@@ -61,7 +89,11 @@
             background: #f8fafc; border: 1px solid #e2e8f0;
             border-radius: 14px; padding: 14px; margin-bottom: 12px; color: #0f172a;
         }
-        @media (max-width: 900px) { .booking-wrapper { grid-template-columns: 1fr; } }
+        .hidden { display:none; }
+        @media (max-width: 900px) {
+            .booking-wrapper { grid-template-columns: 1fr; }
+            .seat-grid, .sleeper-grid, .train-grid { overflow-x:auto; }
+        }
     </style>
 </head>
 
@@ -81,6 +113,9 @@
 
                 <form th:action="@{'/user/payment/' + ${schedule.id}}" method="get"
                       onsubmit="return validateSeatSelection()">
+
+                    <input type="hidden" id="transportType"
+                           th:value="${schedule.transport != null ? schedule.transport.type : 'BUS'}">
 
                     <div class="form-group">
                         <label>Passenger Name</label>
@@ -102,13 +137,58 @@
                         <input type="number" name="age" min="1" placeholder="Enter age" required>
                     </div>
 
-                    <div class="form-group">
-                        <label>Seat Preference</label>
-                        <select name="seatPreference">
-                            <option value="Window">Window</option>
-                            <option value="Aisle">Aisle</option>
-                            <option value="Any">Any</option>
-                        </select>
+                    <!-- BUS OPTIONS -->
+                    <div id="busOptions">
+                        <div class="form-group">
+                            <label>Bus Seat Type</label>
+                            <div class="option-tabs">
+                                <label>
+                                    <input type="radio" name="busSeatType" value="Seater" checked onchange="changeLayout()">
+                                    Seater
+                                </label>
+                                <label>
+                                    <input type="radio" name="busSeatType" value="Sleeper" onchange="changeLayout()">
+                                    Sleeper
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Bus Preference</label>
+                            <select name="seatPreference">
+                                <option value="Window">Window</option>
+                                <option value="Aisle">Aisle</option>
+                                <option value="Sleeper Lower">Sleeper Lower</option>
+                                <option value="Sleeper Upper">Sleeper Upper</option>
+                                <option value="Any">Any</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- TRAIN OPTIONS -->
+                    <div id="trainOptions" class="hidden">
+                        <div class="form-group">
+                            <label>Train Class</label>
+                            <select name="trainClass">
+                                <option value="SL">Sleeper Class - SL</option>
+                                <option value="3A">AC 3 Tier - 3A</option>
+                                <option value="2A">AC 2 Tier - 2A</option>
+                                <option value="1A">First AC - 1A</option>
+                                <option value="CC">Chair Car - CC</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Berth Preference</label>
+                            <select name="berthPreference">
+                                <option value="Lower">Lower Berth</option>
+                                <option value="Middle">Middle Berth</option>
+                                <option value="Upper">Upper Berth</option>
+                                <option value="Side Lower">Side Lower</option>
+                                <option value="Side Upper">Side Upper</option>
+                                <option value="No Preference">No Preference</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -117,109 +197,72 @@
                     </div>
 
                     <div class="seat-layout">
-                        <h4>Select Seat</h4>
+                        <h4 id="layoutTitle">Select Bus Seat</h4>
 
                         <div class="seat-legend">
                             <div><span class="legend-box" style="background:#dbeafe;"></span>Available</div>
                             <div><span class="legend-box" style="background:#22c55e;"></span>Selected</div>
                             <div><span class="legend-box" style="background:#cbd5e1;"></span>Booked</div>
                         </div>
-                            <div class="seat-grid">
 
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('A1')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('A1')}"
-                                        data-seat="A1" onclick="selectSeat(this,'A1')">A1</button>
+                        <!-- BUS SEATER -->
+                        <div id="busSeaterLayout" class="seat-grid">
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('A1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('A1')}" onclick="selectSeat(this,'A1')">A1</button>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('A2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('A2')}" onclick="selectSeat(this,'A2')">A2</button>
+                            <div class="aisle"></div>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('A3')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('A3')}" onclick="selectSeat(this,'A3')">A3</button>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('A4')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('A4')}" onclick="selectSeat(this,'A4')">A4</button>
 
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('A2')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('A2')}"
-                                        data-seat="A2" onclick="selectSeat(this,'A2')">A2</button>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('B1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('B1')}" onclick="selectSeat(this,'B1')">B1</button>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('B2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('B2')}" onclick="selectSeat(this,'B2')">B2</button>
+                            <div class="aisle"></div>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('B3')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('B3')}" onclick="selectSeat(this,'B3')">B3</button>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('B4')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('B4')}" onclick="selectSeat(this,'B4')">B4</button>
 
-                                <div class="aisle"></div>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('C1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('C1')}" onclick="selectSeat(this,'C1')">C1</button>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('C2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('C2')}" onclick="selectSeat(this,'C2')">C2</button>
+                            <div class="aisle"></div>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('C3')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('C3')}" onclick="selectSeat(this,'C3')">C3</button>
+                            <button type="button" class="seat" th:classappend="${bookedSeats != null and bookedSeats.contains('C4')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('C4')}" onclick="selectSeat(this,'C4')">C4</button>
+                        </div>
 
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('A3')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('A3')}"
-                                        data-seat="A3" onclick="selectSeat(this,'A3')">A3</button>
+                        <!-- BUS SLEEPER -->
+                        <div id="busSleeperLayout" class="sleeper-grid hidden">
+                            <button type="button" class="seat sleeper" th:classappend="${bookedSeats != null and bookedSeats.contains('L1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('L1')}" onclick="selectSeat(this,'L1')">L1 Lower</button>
+                            <button type="button" class="seat sleeper" th:classappend="${bookedSeats != null and bookedSeats.contains('U1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('U1')}" onclick="selectSeat(this,'U1')">U1 Upper</button>
+                            <div class="aisle"></div>
+                            <button type="button" class="seat sleeper" th:classappend="${bookedSeats != null and bookedSeats.contains('SL1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('SL1')}" onclick="selectSeat(this,'SL1')">SL1 Side</button>
 
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('A4')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('A4')}"
-                                        data-seat="A4" onclick="selectSeat(this,'A4')">A4</button>
+                            <button type="button" class="seat sleeper" th:classappend="${bookedSeats != null and bookedSeats.contains('L2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('L2')}" onclick="selectSeat(this,'L2')">L2 Lower</button>
+                            <button type="button" class="seat sleeper" th:classappend="${bookedSeats != null and bookedSeats.contains('U2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('U2')}" onclick="selectSeat(this,'U2')">U2 Upper</button>
+                            <div class="aisle"></div>
+                            <button type="button" class="seat sleeper" th:classappend="${bookedSeats != null and bookedSeats.contains('SL2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('SL2')}" onclick="selectSeat(this,'SL2')">SL2 Side</button>
 
+                            <button type="button" class="seat sleeper" th:classappend="${bookedSeats != null and bookedSeats.contains('L3')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('L3')}" onclick="selectSeat(this,'L3')">L3 Lower</button>
+                            <button type="button" class="seat sleeper" th:classappend="${bookedSeats != null and bookedSeats.contains('U3')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('U3')}" onclick="selectSeat(this,'U3')">U3 Upper</button>
+                            <div class="aisle"></div>
+                            <button type="button" class="seat sleeper" th:classappend="${bookedSeats != null and bookedSeats.contains('SL3')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('SL3')}" onclick="selectSeat(this,'SL3')">SL3 Side</button>
+                        </div>
 
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('B1')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('B1')}"
-                                        data-seat="B1" onclick="selectSeat(this,'B1')">B1</button>
+                        <!-- TRAIN IRCTC STYLE -->
+                        <div id="trainLayout" class="train-grid hidden">
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('LB1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('LB1')}" onclick="selectSeat(this,'LB1')">LB1</button>
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('MB1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('MB1')}" onclick="selectSeat(this,'MB1')">MB1</button>
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('UB1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('UB1')}" onclick="selectSeat(this,'UB1')">UB1</button>
+                            <div class="aisle"></div>
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('SLB1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('SLB1')}" onclick="selectSeat(this,'SLB1')">SLB1</button>
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('SUB1')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('SUB1')}" onclick="selectSeat(this,'SUB1')">SUB1</button>
 
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('B2')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('B2')}"
-                                        data-seat="B2" onclick="selectSeat(this,'B2')">B2</button>
-
-                                <div class="aisle"></div>
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('B3')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('B3')}"
-                                        data-seat="B3" onclick="selectSeat(this,'B3')">B3</button>
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('B4')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('B4')}"
-                                        data-seat="B4" onclick="selectSeat(this,'B4')">B4</button>
-
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('C1')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('C1')}"
-                                        data-seat="C1" onclick="selectSeat(this,'C1')">C1</button>
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('C2')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('C2')}"
-                                        data-seat="C2" onclick="selectSeat(this,'C2')">C2</button>
-
-                                <div class="aisle"></div>
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('C3')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('C3')}"
-                                        data-seat="C3" onclick="selectSeat(this,'C3')">C3</button>
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('C4')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('C4')}"
-                                        data-seat="C4" onclick="selectSeat(this,'C4')">C4</button>
-
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('D1')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('D1')}"
-                                        data-seat="D1" onclick="selectSeat(this,'D1')">D1</button>
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('D2')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('D2')}"
-                                        data-seat="D2" onclick="selectSeat(this,'D2')">D2</button>
-
-                                <div class="aisle"></div>
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('D3')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('D3')}"
-                                        data-seat="D3" onclick="selectSeat(this,'D3')">D3</button>
-
-                                <button type="button" class="seat"
-                                        th:classappend="${bookedSeats != null and bookedSeats.contains('D4')} ? ' booked' : ''"
-                                        th:disabled="${bookedSeats != null and bookedSeats.contains('D4')}"
-                                        data-seat="D4" onclick="selectSeat(this,'D4')">D4</button>
-
-                            </div>
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('LB2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('LB2')}" onclick="selectSeat(this,'LB2')">LB2</button>
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('MB2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('MB2')}" onclick="selectSeat(this,'MB2')">MB2</button>
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('UB2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('UB2')}" onclick="selectSeat(this,'UB2')">UB2</button>
+                            <div class="aisle"></div>
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('SLB2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('SLB2')}" onclick="selectSeat(this,'SLB2')">SLB2</button>
+                            <button type="button" class="seat train-seat" th:classappend="${bookedSeats != null and bookedSeats.contains('SUB2')} ? ' booked' : ''" th:disabled="${bookedSeats != null and bookedSeats.contains('SUB2')}" onclick="selectSeat(this,'SUB2')">SUB2</button>
+                        </div>
 
                         <input type="hidden" name="selectedSeat" id="selectedSeat">
+                        <input type="hidden" name="selectedSeatType" id="selectedSeatType" value="Seater">
 
                         <p class="selected-seat-text">
                             Selected Seat:
@@ -282,6 +325,58 @@
 </div>
 
 <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        changeLayout();
+    });
+
+    function isTrain() {
+        const type = document.getElementById("transportType").value.toLowerCase();
+        return type.includes("train");
+    }
+
+    function clearSelection() {
+        document.querySelectorAll(".seat").forEach(seat => {
+            if (!seat.classList.contains("booked") && !seat.disabled) {
+                seat.classList.remove("selected");
+            }
+        });
+        document.getElementById("selectedSeat").value = "";
+        document.getElementById("seatDisplay").innerText = "None";
+    }
+
+    function changeLayout() {
+        clearSelection();
+
+        const busSeaterLayout = document.getElementById("busSeaterLayout");
+        const busSleeperLayout = document.getElementById("busSleeperLayout");
+        const trainLayout = document.getElementById("trainLayout");
+
+        busSeaterLayout.style.display = "none";
+        busSleeperLayout.style.display = "none";
+        trainLayout.style.display = "none";
+
+        if (isTrain()) {
+            document.getElementById("busOptions").style.display = "none";
+            document.getElementById("trainOptions").style.display = "block";
+            trainLayout.style.display = "grid";
+            document.getElementById("layoutTitle").innerText = "Select Train Berth";
+            document.getElementById("selectedSeatType").value = "Train Berth";
+        } else {
+            document.getElementById("trainOptions").style.display = "none";
+            document.getElementById("busOptions").style.display = "block";
+
+            const selectedBusType = document.querySelector("input[name='busSeatType']:checked").value;
+            document.getElementById("selectedSeatType").value = selectedBusType;
+
+            if (selectedBusType === "Sleeper") {
+                busSleeperLayout.style.display = "grid";
+                document.getElementById("layoutTitle").innerText = "Select Bus Sleeper";
+            } else {
+                busSeaterLayout.style.display = "grid";
+                document.getElementById("layoutTitle").innerText = "Select Bus Seat";
+            }
+        }
+    }
     function selectSeat(button, seatNo) {
         if (button.classList.contains("booked") || button.disabled) {
             return;
@@ -301,7 +396,7 @@
     function validateSeatSelection() {
         const seat = document.getElementById("selectedSeat").value;
         if (!seat) {
-            alert("Please select a seat first.");
+            alert("Please select a seat or berth first.");
             return false;
         }
         return true;
