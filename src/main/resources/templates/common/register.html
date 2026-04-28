@@ -218,9 +218,17 @@
 
             if(response.ok){
                 showMsg("🎉 Registered! Password sent to mail", "success");
-
                 setTimeout(()=>{
-                    window.location.href="/login";
+
+                    // 🔥 check admin flow
+                    const params = new URLSearchParams(window.location.search);
+
+                    if(params.get("admin") === "true"){
+                        window.location.href = "/admin/users";
+                    } else {
+                        window.location.href = "/login";
+                    }
+
                 },1500);
 
             } else {

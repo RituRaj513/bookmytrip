@@ -11,6 +11,10 @@
     <div class="main">
         <div class="topbar">
             <div class="page-title">Users</div>
+
+            <a class="btn btn-primary" th:href="@{/register(admin=true)}">
+                + Add User/Admin
+            </a>
         </div>
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>

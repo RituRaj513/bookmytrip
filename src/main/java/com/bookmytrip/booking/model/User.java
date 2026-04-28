@@ -36,6 +36,25 @@ public class User {
     // ================= PROFILE =================
     private String profileImage;
 
+    // ================= ADMIN PERMISSIONS =================
+    @Column(nullable = false)
+    private boolean canAccessAdminPanel = false;
+
+    @Column(nullable = false)
+    private boolean canManageUsers = false;
+
+    @Column(nullable = false)
+    private boolean canManageBookings = false;
+
+    @Column(nullable = false)
+    private boolean canManageRoutes = false;
+
+    @Column(nullable = false)
+    private boolean canManageTransports = false;
+
+    @Column(nullable = false)
+    private boolean canManageSchedules = false;
+
     // ================= CONSTRUCTORS =================
     public User() {
     }
@@ -56,7 +75,7 @@ public class User {
         return id;
     }
 
-    public void setId(Long id) {   // optional but fine
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -122,5 +141,53 @@ public class User {
 
     public void setProfileImage(String profileImage) {
         this.profileImage = profileImage;
+    }
+
+    public boolean isCanAccessAdminPanel() {
+        return canAccessAdminPanel;
+    }
+
+    public void setCanAccessAdminPanel(boolean canAccessAdminPanel) {
+        this.canAccessAdminPanel = canAccessAdminPanel;
+    }
+
+    public boolean isCanManageUsers() {
+        return canManageUsers;
+    }
+
+    public void setCanManageUsers(boolean canManageUsers) {
+        this.canManageUsers = canManageUsers;
+    }
+
+    public boolean isCanManageBookings() {
+        return canManageBookings;
+    }
+
+    public void setCanManageBookings(boolean canManageBookings) {
+        this.canManageBookings = canManageBookings;
+    }
+
+    public boolean isCanManageRoutes() {
+        return canManageRoutes;
+    }
+
+    public void setCanManageRoutes(boolean canManageRoutes) {
+        this.canManageRoutes = canManageRoutes;
+    }
+
+    public boolean isCanManageTransports() {
+        return canManageTransports;
+    }
+
+    public void setCanManageTransports(boolean canManageTransports) {
+        this.canManageTransports = canManageTransports;
+    }
+
+    public boolean isCanManageSchedules() {
+        return canManageSchedules;
+    }
+
+    public void setCanManageSchedules(boolean canManageSchedules) {
+        this.canManageSchedules = canManageSchedules;
     }
 }

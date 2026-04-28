@@ -49,6 +49,11 @@ public class AdminController {
         model.addAttribute("user", adminService.getUserById(id));
         return "admin/user-form";
     }
+    @GetMapping("/users/new")
+    public String newUserForm(Model model) {
+        model.addAttribute("user", new User());
+        return "admin/user-form";
+    }
 
     @PostMapping("/users/update")
     public String updateUser(@ModelAttribute User user, RedirectAttributes ra) {
@@ -223,12 +228,22 @@ public class AdminController {
 
     @GetMapping("/post-login")
     public String postLogin(org.springframework.security.core.Authentication authentication) {
-        boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ADMIN"));
 
-        if (isAdmin) {
+        boolean hasAdminAccess = authentication.getAuthorities().stream()
+                .anyMatch(a ->
+                        a.getAuthority().equals("ADMIN") ||
+                                a.getAuthority().equals("ADMIN_PANEL") ||
+                                a.getAuthority().equals("MANAGE_USERS") ||
+                                a.getAuthority().equals("MANAGE_BOOKINGS") ||
+                                a.getAuthority().equals("MANAGE_ROUTES") ||
+                                a.getAuthority().equals("MANAGE_TRANSPORTS") ||
+                                a.getAuthority().equals("MANAGE_SCHEDULES")
+                );
+
+        if (hasAdminAccess) {
             return "redirect:/admin/dashboard";
         }
+
         return "redirect:/user/dashboard";
     }
 

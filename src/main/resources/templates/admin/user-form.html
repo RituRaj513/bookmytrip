@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="layout">
-    <div th:replace="admin/fragments :: sidebar"></div>
+    <div th:replace="~{admin/fragments :: sidebar}"></div>
 
     <div class="main">
         <div class="topbar">
@@ -54,6 +54,42 @@
                         <option th:value="true">Active</option>
                         <option th:value="false">Inactive</option>
                     </select>
+                </div>
+
+                <hr style="margin:20px 0;">
+
+                <div class="form-group">
+                    <label>Admin Page Permissions</label>
+
+                    <label style="display:block;margin-top:10px;">
+                        <input type="checkbox" th:field="*{canAccessAdminPanel}">
+                        Allow Admin Dashboard Access
+                    </label>
+
+                    <label style="display:block;margin-top:10px;">
+                        <input type="checkbox" th:field="*{canManageUsers}">
+                        Allow Users Management
+                    </label>
+
+                    <label style="display:block;margin-top:10px;">
+                        <input type="checkbox" th:field="*{canManageBookings}">
+                        Allow Bookings Management
+                    </label>
+
+                    <label style="display:block;margin-top:10px;">
+                        <input type="checkbox" th:field="*{canManageRoutes}">
+                        Allow Routes Management
+                    </label>
+
+                    <label style="display:block;margin-top:10px;">
+                        <input type="checkbox" th:field="*{canManageTransports}">
+                        Allow Transports Management
+                    </label>
+
+                    <label style="display:block;margin-top:10px;">
+                        <input type="checkbox" th:field="*{canManageSchedules}">
+                        Allow Schedules Management
+                    </label>
                 </div>
 
                 <div class="actions" style="margin-top:16px;">

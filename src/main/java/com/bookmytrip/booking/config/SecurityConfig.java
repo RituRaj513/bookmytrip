@@ -23,6 +23,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
+
                         .requestMatchers(
                                 "/", "/login", "/register",
                                 "/auth/**",
@@ -30,8 +31,38 @@ public class SecurityConfig {
                                 "/uploads/**"
                         ).permitAll()
 
-                        .requestMatchers("/user/**").hasAnyAuthority("USER", "ADMIN")
-                        .requestMatchers("/admin/**").hasAuthority("ADMIN")
+                        // USER PANEL
+                        .requestMatchers("/user/**")
+                        .hasAnyAuthority("USER", "ADMIN")
+
+                        // ADMIN DASHBOARD ACCESS
+                        // ADMIN DASHBOARD ACCESS
+                        .requestMatchers("/admin", "/admin/", "/admin/dashboard")
+                        .hasAnyAuthority("ADMIN", "ADMIN_PANEL")
+
+                        // USERS PAGE
+                        .requestMatchers("/admin/users/**")
+                        .hasAnyAuthority("ADMIN", "MANAGE_USERS")
+
+                        // BOOKINGS PAGE
+                        .requestMatchers("/admin/bookings/**")
+                        .hasAnyAuthority("ADMIN", "MANAGE_BOOKINGS")
+
+                        // ROUTES PAGE
+                        .requestMatchers("/admin/routes/**")
+                        .hasAnyAuthority("ADMIN", "MANAGE_ROUTES")
+
+                        // TRANSPORTS PAGE
+                        .requestMatchers("/admin/transports/**")
+                        .hasAnyAuthority("ADMIN", "MANAGE_TRANSPORTS")
+
+                        // SCHEDULES PAGE
+                        .requestMatchers("/admin/schedules/**")
+                        .hasAnyAuthority("ADMIN", "MANAGE_SCHEDULES")
+
+                        // SETTINGS (only full admin)
+                        .requestMatchers("/admin/settings/**")
+                        .hasAuthority("ADMIN")
 
                         .anyRequest().authenticated()
                 )
@@ -41,7 +72,7 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login")
                         .usernameParameter("username")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/post-login", true)
+                        .defaultSuccessUrl("/admin/post-login", true)
                         .failureUrl("/login?error=true")
                         .permitAll()
                 )

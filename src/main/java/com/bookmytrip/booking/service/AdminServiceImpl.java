@@ -114,6 +114,12 @@ public class AdminServiceImpl implements AdminService {
             existingUser.setEmail(user.getEmail());
             existingUser.setRole(user.getRole());
             existingUser.setEnabled(user.isEnabled());
+            existingUser.setCanAccessAdminPanel(user.isCanAccessAdminPanel());
+            existingUser.setCanManageUsers(user.isCanManageUsers());
+            existingUser.setCanManageBookings(user.isCanManageBookings());
+            existingUser.setCanManageRoutes(user.isCanManageRoutes());
+            existingUser.setCanManageTransports(user.isCanManageTransports());
+            existingUser.setCanManageSchedules(user.isCanManageSchedules());
 
             // password only update if new password provided
             if (user.getPassword() != null && !user.getPassword().trim().isEmpty()) {

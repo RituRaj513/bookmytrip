@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
 <body>
 
 <div th:fragment="sidebar" class="sidebar">
@@ -12,13 +13,27 @@
     </div>
 
     <div class="nav-section">MAIN</div>
-    <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
-    <a th:href="@{/admin/users}" class="nav-link">Users</a>
-    <a th:href="@{/admin/bookings}" class="nav-link">Bookings</a>
-    <a th:href="@{/admin/routes}" class="nav-link">Routes</a>
-    <a th:href="@{/admin/transports}" class="nav-link">Transports</a>
-    <a th:href="@{/admin/schedules}" class="nav-link">Schedules</a>
-    <a th:href="@{/admin/settings}" class="nav-link">Settings</a>
+
+    <a sec:authorize="hasAnyAuthority('ADMIN','ADMIN_PANEL')"
+       th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+
+    <a sec:authorize="hasAnyAuthority('ADMIN','MANAGE_USERS')"
+       th:href="@{/admin/users}" class="nav-link">Users</a>
+
+    <a sec:authorize="hasAnyAuthority('ADMIN','MANAGE_BOOKINGS')"
+       th:href="@{/admin/bookings}" class="nav-link">Bookings</a>
+
+    <a sec:authorize="hasAnyAuthority('ADMIN','MANAGE_ROUTES')"
+       th:href="@{/admin/routes}" class="nav-link">Routes</a>
+
+    <a sec:authorize="hasAnyAuthority('ADMIN','MANAGE_TRANSPORTS')"
+       th:href="@{/admin/transports}" class="nav-link">Transports</a>
+
+    <a sec:authorize="hasAnyAuthority('ADMIN','MANAGE_SCHEDULES')"
+       th:href="@{/admin/schedules}" class="nav-link">Schedules</a>
+
+    <a sec:authorize="hasAuthority('ADMIN')"
+       th:href="@{/admin/settings}" class="nav-link">Settings</a>
 
     <div class="nav-bottom">
         <form th:action="@{/logout}" method="post">
