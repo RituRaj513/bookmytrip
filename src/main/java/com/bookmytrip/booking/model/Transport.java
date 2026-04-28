@@ -11,7 +11,7 @@ public class Transport {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    private Double fare;
     private String name;
     private String number;
     private String category;

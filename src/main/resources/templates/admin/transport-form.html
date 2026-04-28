@@ -32,7 +32,12 @@
 
                 <div class="form-group">
                     <label for="category">Category</label>
-                    <input id="category" type="text" th:field="*{category}" placeholder="AC Sleeper / Economy / 3A" required>
+                    <input id="category" type="text" th:field="*{category}" placeholder="Sleeper / 3AC / 2AC / 1AC" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fare">Fare / Rate</label>
+                    <input id="fare" type="number" step="0.01" th:field="*{fare}" placeholder="Enter fare amount" required>
                 </div>
 
                 <div class="form-group">
