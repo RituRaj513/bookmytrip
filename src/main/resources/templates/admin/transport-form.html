@@ -12,7 +12,9 @@
 
     <div class="main">
         <div class="topbar">
-            <div class="page-title" th:text="${transport.id != null} ? 'Edit Transport' : 'Add New Transport'">Transport Form</div>
+            <div class="page-title" th:text="${transport.id != null} ? 'Edit Transport' : 'Add New Transport'">
+                Transport Form
+            </div>
             <a class="btn btn-primary" th:href="@{/admin/transports}">Back to List</a>
         </div>
 
@@ -22,27 +24,19 @@
 
                 <div class="form-group">
                     <label for="name">Transport Name</label>
-                    <input id="name" type="text" th:field="*{name}" placeholder="Enter transport name" required>
+                    <input id="name" type="text" th:field="*{name}"
+                           placeholder="Example: Volvo Express / Rajdhani Express / IndiGo" required>
                 </div>
 
                 <div class="form-group">
                     <label for="number">Transport Number</label>
-                    <input id="number" type="text" th:field="*{number}" placeholder="Enter transport number" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="category">Category</label>
-                    <input id="category" type="text" th:field="*{category}" placeholder="Sleeper / 3AC / 2AC / 1AC" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="fare">Fare / Rate</label>
-                    <input id="fare" type="number" step="0.01" th:field="*{fare}" placeholder="Enter fare amount" required>
+                    <input id="number" type="text" th:field="*{number}"
+                           placeholder="Example: BUS101 / TR201 / 6E202" required>
                 </div>
 
                 <div class="form-group">
                     <label for="type">Type</label>
-                    <select id="type" th:field="*{type}">
+                    <select id="type" th:field="*{type}" required>
                         <option value="">Select Type</option>
                         <option value="BUS">BUS</option>
                         <option value="TRAIN">TRAIN</option>
@@ -50,13 +44,129 @@
                     </select>
                 </div>
 
+                <div class="form-group">
+                    <label>Categories</label>
+
+                    <input type="hidden" id="category" th:field="*{category}">
+
+                    <div id="categoryBox" class="checkbox-grid">
+                        <!-- JS se checkbox aayega -->
+                    </div>
+
+
+                </div>
+
+                <div class="form-group">
+                    <label>Selected Categories</label>
+                    <div id="selectedCategoryPreview" class="category-preview">
+                        No category selected
+                    </div>
+                </div>
+
+
                 <div class="actions" style="margin-top:20px;">
-                    <button class="btn btn-success" type="submit" th:text="${transport.id != null} ? 'Update Transport' : 'Save Transport'">Save</button>
+                    <button class="btn btn-success" type="submit"
+                            th:text="${transport.id != null} ? 'Update Transport' : 'Save Transport'">
+                        Save
+                    </button>
                     <a class="btn btn-danger" th:href="@{/admin/transports}">Cancel</a>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
+<script>
+    const typeSelect = document.getElementById("type");
+    const categoryHidden = document.getElementById("category");
+    const categoryBox = document.getElementById("categoryBox");
+    const selectedCategoryPreview = document.getElementById("selectedCategoryPreview");
+
+    const categories = {
+        BUS: [
+            "AC Sleeper",
+            "Non-AC Sleeper",
+            "AC Seater",
+            "Non-AC Seater"
+        ],
+        TRAIN: [
+            "1AC",
+            "2AC",
+            "3AC",
+            "Sleeper",
+            "General"
+        ],
+        FLIGHT: [
+            "Economy",
+            "Premium Economy",
+            "Business",
+            "First Class"
+        ]
+    };
+
+    function updateHiddenCategory() {
+        const selected = Array.from(document.querySelectorAll(".category-check:checked"))
+            .map(input => input.value);
+
+        categoryHidden.value = selected.join(", ");
+
+        if (selected.length === 0) {
+            selectedCategoryPreview.innerHTML = "No category selected";
+            return;
+        }
+
+        selectedCategoryPreview.innerHTML = selected
+            .map(cat => `<span class="category-chip">${cat}</span>`)
+            .join("");
+    }
+
+    function loadCategories(selectedType, oldCategoryValue) {
+        categoryBox.innerHTML = "";
+
+        const oldCategories = oldCategoryValue
+            ? oldCategoryValue.split(",").map(c => c.trim())
+            : [];
+
+        if (!selectedType || !categories[selectedType]) {
+            selectedCategoryPreview.innerHTML = "Please select transport type first.";
+            return;
+        }
+
+        categories[selectedType].forEach(function (cat, index) {
+            const id = "cat_" + index;
+
+            const wrapper = document.createElement("label");
+            wrapper.className = "checkbox-card";
+            wrapper.setAttribute("for", id);
+
+            wrapper.innerHTML = `
+                <input type="checkbox"
+                       id="${id}"
+                       class="category-check"
+                       value="${cat}"
+                       ${oldCategories.includes(cat) ? "checked" : ""}>
+                <span>${cat}</span>
+            `;
+
+            categoryBox.appendChild(wrapper);
+        });
+
+        document.querySelectorAll(".category-check").forEach(function (checkbox) {
+            checkbox.addEventListener("change", updateHiddenCategory);
+        });
+
+        updateHiddenCategory();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        loadCategories(typeSelect.value, categoryHidden.value);
+    });
+
+    typeSelect.addEventListener("change", function () {
+        categoryHidden.value = "";
+        loadCategories(this.value, "");
+    });
+</script>
+
 </body>
 </html>

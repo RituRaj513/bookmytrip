@@ -5,6 +5,7 @@ import com.bookmytrip.booking.model.Schedule;
 import com.bookmytrip.booking.model.Transport;
 import com.bookmytrip.booking.model.User;
 import com.bookmytrip.booking.service.AdminService;
+import com.bookmytrip.booking.model.Booking;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +14,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 @RequestMapping("/admin")
@@ -88,10 +91,36 @@ public class AdminController {
 
     @GetMapping("/bookings")
     public String bookings(Model model) {
-        model.addAttribute("bookings", adminService.getAllBookings());
+        List<Booking> bookings = adminService.getAllBookings();
+
+        LocalDate today = LocalDate.now();
+        LocalDate yesterday = today.minusDays(1);
+
+        long confirmedCount = bookings.stream()
+                .filter(b -> b.getStatus() != null && b.getStatus().equalsIgnoreCase("CONFIRMED"))
+                .count();
+
+        long cancelledCount = bookings.stream()
+                .filter(b -> b.getStatus() != null && b.getStatus().equalsIgnoreCase("CANCELLED"))
+                .count();
+
+        long todayBookings = bookings.stream()
+                .filter(b -> b.getBookingDate() != null && b.getBookingDate().toLocalDate().isEqual(today))
+                .count();
+
+        long yesterdayBookings = bookings.stream()
+                .filter(b -> b.getBookingDate() != null && b.getBookingDate().toLocalDate().isEqual(yesterday))
+                .count();
+
+        model.addAttribute("bookings", bookings);
+        model.addAttribute("totalBookings", bookings.size());
+        model.addAttribute("confirmedCount", confirmedCount);
+        model.addAttribute("cancelledCount", cancelledCount);
+        model.addAttribute("todayBookings", todayBookings);
+        model.addAttribute("yesterdayBookings", yesterdayBookings);
+
         return "admin/bookings";
     }
-
     @GetMapping("/bookings/{id}")
     public String bookingDetails(@PathVariable Long id, Model model) {
         model.addAttribute("booking", adminService.getBookingById(id));
@@ -144,9 +173,22 @@ public class AdminController {
     }
 
     @GetMapping("/transports")
-    public String transports(Model model) {
-        model.addAttribute("transports", adminService.getAllTransports());
-        model.addAttribute("routes", adminService.getAllRoutes());
+    public String transports(@RequestParam(required = false) String type, Model model) {
+
+        List<Transport> transports;
+
+        if (type != null && !type.isBlank()) {
+            transports = adminService.getAllTransports().stream()
+                    .filter(t -> t.getType() != null &&
+                            t.getType().name().equalsIgnoreCase(type))
+                    .toList();
+        } else {
+            transports = adminService.getAllTransports();
+        }
+
+        model.addAttribute("transports", transports);
+        model.addAttribute("selectedType", type);
+
         return "admin/transports";
     }
 
@@ -179,8 +221,26 @@ public class AdminController {
     }
 
     @GetMapping("/schedules")
-    public String schedules(Model model) {
-        model.addAttribute("schedules", adminService.getAllSchedules());
+    public String schedules(@RequestParam(required = false) String type, Model model) {
+
+        List<Schedule> schedules;
+
+        if (type != null && !type.isBlank()) {
+            schedules = adminService.getAllSchedules().stream()
+                    .filter(s -> s.getTransport() != null &&
+                            s.getTransport().getType() != null &&
+                            s.getTransport().getType().name().equalsIgnoreCase(type))
+                    .sorted((a, b) -> a.getJourneyDate().compareTo(b.getJourneyDate()))
+                    .toList();
+        } else {
+            schedules = adminService.getAllSchedules().stream()
+                    .sorted((a, b) -> a.getJourneyDate().compareTo(b.getJourneyDate()))
+                    .toList();
+        }
+
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("selectedType", type);
+
         return "admin/schedules";
     }
 

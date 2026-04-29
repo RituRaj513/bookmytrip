@@ -19,50 +19,53 @@
             <a class="btn btn-primary" th:href="@{/admin/schedules}">Back</a>
         </div>
 
-        <div class="form-box">
+        <div class="form-box schedule-form-box">
             <form th:action="@{/admin/schedules/save}" th:object="${schedule}" method="post">
                 <input type="hidden" th:field="*{id}">
 
-                <div class="form-group">
-                    <label for="route">Route</label>
-                    <select id="route" th:field="*{route}" required>
-                        <option value="">Select Route</option>
-                        <option th:each="route : ${routes}"
-                                th:value="${route.id}"
-                                th:text="${route.source + ' - ' + route.destination}">
-                        </option>
-                    </select>
-                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="route">Route</label>
+                        <select id="route" th:field="*{route}" required>
+                            <option value="">Select Route</option>
+                            <option th:each="route : ${routes}"
+                                    th:value="${route.id}"
+                                    th:text="${route.source + ' - ' + route.destination}">
+                            </option>
+                        </select>
+                    </div>
 
-                <div class="form-group">
-                    <label for="transport">Transport</label>
-                    <select id="transport" th:field="*{transport}" required>
-                        <option value="">Select Transport</option>
-                        <option th:each="transport : ${transports}"
-                                th:value="${transport.id}"
-                                th:text="${transport.name + ' (' + transport.number + ') - ' + transport.category}">
-                        </option>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label for="transport">Transport</label>
+                        <select id="transport" th:field="*{transport}" required>
+                            <option value="">Select Transport</option>
+                            <option th:each="transport : ${transports}"
+                                    th:value="${transport.id}"
+                                    th:text="${transport.name + ' (' + transport.number + ') - ' + transport.category}">
+                            </option>
+                        </select>
+                    </div>
 
-                <div class="form-group">
-                    <label for="journeyDate">Journey Date</label>
-                    <input id="journeyDate" type="date" th:field="*{journeyDate}" required>
-                </div>
+                    <div class="form-group">
+                        <label for="journeyDate">Journey Date</label>
+                        <input id="journeyDate" type="date" th:field="*{journeyDate}" required>
+                    </div>
 
-                <div class="form-group">
-                    <label for="departureTime">Departure Time</label>
-                    <input id="departureTime" type="time" th:field="*{departureTime}" required>
-                </div>
+                    <div class="form-group">
+                        <label for="departureTime">Departure Time</label>
+                        <input id="departureTime" type="time" th:field="*{departureTime}" required>
+                    </div>
 
-                <div class="form-group">
-                    <label for="arrivalTime">Arrival Time</label>
-                    <input id="arrivalTime" type="time" th:field="*{arrivalTime}" required>
-                </div>
+                    <div class="form-group">
+                        <label for="arrivalTime">Arrival Time</label>
+                        <input id="arrivalTime" type="time" th:field="*{arrivalTime}" required>
+                    </div>
 
-                <div class="form-group">
-                    <label for="fare">Fare</label>
-                    <input id="fare" type="number" step="0.01" min="0" th:field="*{fare}" required>
+                    <div class="form-group">
+                        <label for="fare">Fare</label>
+                        <input id="fare" type="number" step="0.01" min="0" th:field="*{fare}"
+                               placeholder="Enter fare amount" required>
+                    </div>
                 </div>
 
                 <div class="actions" style="margin-top:20px;">
@@ -76,5 +79,32 @@
         </div>
     </div>
 </div>
+
+<script>
+    const journeyDate = document.getElementById("journeyDate");
+    const departureTime = document.getElementById("departureTime");
+    const arrivalTime = document.getElementById("arrivalTime");
+
+    const today = new Date();
+    const todayDate = today.toISOString().split("T")[0];
+
+    journeyDate.setAttribute("min", todayDate);
+
+    document.querySelector("form").addEventListener("submit", function (e) {
+        if (journeyDate.value < todayDate) {
+            e.preventDefault();
+            alert("Previous date is not allowed. Please select today or future date.");
+            journeyDate.focus();
+            return;
+        }
+
+        if (arrivalTime.value && departureTime.value && arrivalTime.value <= departureTime.value) {
+            e.preventDefault();
+            alert("Arrival time must be greater than departure time.");
+            arrivalTime.focus();
+        }
+    });
+</script>
+
 </body>
 </html>

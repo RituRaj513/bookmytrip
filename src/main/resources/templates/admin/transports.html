@@ -18,10 +18,28 @@
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
 
+        <!-- SIMPLE HEADER CARD -->
         <div class="card" style="margin-bottom: 20px;">
-            <h3 style="margin-bottom:8px;">Transport Management</h3>
-            <p style="color:#64748b;">
-            </p>
+            <h3>Transport Management</h3>
+        </div>
+
+        <!-- FILTER TABS -->
+        <div class="filter-tabs">
+            <a class="tab-btn"
+               th:classappend="${selectedType == null} ? ' active'"
+               th:href="@{/admin/transports}">All</a>
+
+            <a class="tab-btn"
+               th:classappend="${selectedType == 'BUS'} ? ' active'"
+               th:href="@{/admin/transports(type='BUS')}">Bus</a>
+
+            <a class="tab-btn"
+               th:classappend="${selectedType == 'TRAIN'} ? ' active'"
+               th:href="@{/admin/transports(type='TRAIN')}">Train</a>
+
+            <a class="tab-btn"
+               th:classappend="${selectedType == 'FLIGHT'} ? ' active'"
+               th:href="@{/admin/transports(type='FLIGHT')}">Flight</a>
         </div>
 
         <div class="table-wrap">
@@ -36,16 +54,35 @@
                     <th>Actions</th>
                 </tr>
                 </thead>
+
                 <tbody>
                 <tr th:if="${#lists.isEmpty(transports)}">
                     <td colspan="6" class="empty-state">No transports available.</td>
                 </tr>
+
                 <tr th:each="transport, iter : ${transports}">
-                    <td th:text="${iter.count}">1</td>
-                    <td th:text="${transport.name}">Volvo Express</td>
-                    <td th:text="${transport.number}">BUS101</td>
-                    <td th:text="${transport.category}">AC Sleeper</td>
-                    <td th:text="${transport.type}">BUS</td>
+                    <td th:text="${iter.count}"></td>
+
+                    <td th:text="${transport.name != null ? transport.name : 'N/A'}"></td>
+
+                    <td th:text="${transport.number != null ? transport.number : 'N/A'}"></td>
+
+                    <td th:text="${transport.category != null ? transport.category : 'N/A'}"></td>
+
+                    <td>
+                        <span th:if="${transport.type != null and transport.type.name() == 'BUS'}"
+                              class="badge today">BUS</span>
+
+                        <span th:if="${transport.type != null and transport.type.name() == 'TRAIN'}"
+                              class="badge tomorrow">TRAIN</span>
+
+                        <span th:if="${transport.type != null and transport.type.name() == 'FLIGHT'}"
+                              class="badge upcoming">FLIGHT</span>
+
+                        <span th:if="${transport.type == null}"
+                              class="badge expired">N/A</span>
+                    </td>
+
                     <td>
                         <div class="actions">
                             <a class="btn btn-warning" th:href="@{'/admin/transports/edit/' + ${transport.id}}">Edit</a>

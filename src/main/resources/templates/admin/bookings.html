@@ -6,7 +6,7 @@
 </head>
 <body>
 <div class="layout">
-    <div th:replace="admin/fragments :: sidebar"></div>
+    <div th:replace="~{admin/fragments :: sidebar}"></div>
 
     <div class="main">
         <div class="topbar">
@@ -14,6 +14,33 @@
         </div>
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+        <div class="grid" style="margin-bottom:20px;">
+            <div class="card" onclick="filterBookings('ALL')" style="cursor:pointer;">
+                <h3>Total Bookings</h3>
+                <h2 th:text="${totalBookings}">0</h2>
+            </div>
+
+            <div class="card" onclick="filterBookings('CONFIRMED')" style="cursor:pointer;">
+                <h3>Confirmed</h3>
+                <h2 th:text="${confirmedCount}">0</h2>
+            </div>
+
+            <div class="card" onclick="filterBookings('CANCELLED')" style="cursor:pointer;">
+                <h3>Cancelled</h3>
+                <h2 th:text="${cancelledCount}">0</h2>
+            </div>
+
+            <div class="card" onclick="filterBookings('TODAY')" style="cursor:pointer;">
+                <h3>Today</h3>
+                <h2 th:text="${todayBookings}">0</h2>
+            </div>
+
+            <div class="card" onclick="filterBookings('YESTERDAY')" style="cursor:pointer;">
+                <h3>Yesterday</h3>
+                <h2 th:text="${yesterdayBookings}">0</h2>
+            </div>
+        </div>
 
         <div class="table-wrap">
             <table>
@@ -35,9 +62,10 @@
                     <td colspan="8" class="empty-state">No bookings found.</td>
                 </tr>
 
-                <tr th:each="booking, iter : ${bookings}">
+                <tr th:each="booking, iter : ${bookings}"
+                    class="booking-row"
+                    th:attr="data-status=${booking.status}, data-date=${booking.bookingDate != null ? #temporals.format(booking.bookingDate, 'yyyy-MM-dd') : ''}">
 
-                    <!-- Serial Number -->
                     <td th:text="${iter.count}"></td>
 
                     <td th:text="${booking.bookingReference != null ? booking.bookingReference : 'N/A'}"></td>
@@ -67,10 +95,64 @@
                         </div>
                     </td>
                 </tr>
+
+                <tr id="noFilteredBookings" style="display:none;">
+                    <td colspan="8" class="empty-state">No bookings found for selected filter.</td>
+                </tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<script>
+    function getTodayDate() {
+        const d = new Date();
+        return d.toISOString().split("T")[0];
+    }
+
+    function getYesterdayDate() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return d.toISOString().split("T")[0];
+    }
+
+    function filterBookings(filterType) {
+        const rows = document.querySelectorAll(".booking-row");
+        const noDataRow = document.getElementById("noFilteredBookings");
+
+        const today = getTodayDate();
+        const yesterday = getYesterdayDate();
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const status = row.getAttribute("data-status");
+            const date = row.getAttribute("data-date");
+
+            let show = false;
+
+            if (filterType === "ALL") {
+                show = true;
+            } else if (filterType === "CONFIRMED") {
+                show = status && status.toUpperCase() === "CONFIRMED";
+            } else if (filterType === "CANCELLED") {
+                show = status && status.toUpperCase() === "CANCELLED";
+            } else if (filterType === "TODAY") {
+                show = date === today;
+            } else if (filterType === "YESTERDAY") {
+                show = date === yesterday;
+            }
+
+            row.style.display = show ? "" : "none";
+
+            if (show) {
+                visibleCount++;
+            }
+        });
+
+        noDataRow.style.display = visibleCount === 0 ? "" : "none";
+    }
+</script>
 </body>
 </html>

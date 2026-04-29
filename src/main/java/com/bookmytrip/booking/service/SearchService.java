@@ -41,6 +41,6 @@ public class SearchService {
     }
 
     public List<Schedule> getAvailableSchedulesFromToday() {
-        return scheduleRepository.findByJourneyDateGreaterThanEqual(LocalDate.now());
+        return scheduleRepository.findByJourneyDateGreaterThanEqualOrderByJourneyDateAsc(LocalDate.now());
     }
 }

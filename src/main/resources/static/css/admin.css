@@ -269,3 +269,124 @@ input:focus, select:focus, textarea:focus {
     gap: 8px;
     flex-wrap: wrap;
 }
+.filter-tabs {
+    display: flex;
+    gap: 12px;
+    margin: 18px 0;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: #e5e7eb;
+    color: #111827;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    color: white;
+}
+
+.badge {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 13px;
+    display: inline-block;
+}
+
+.today {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.tomorrow {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.upcoming {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.expired {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+.category-preview {
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #64748b;
+}
+
+.category-chip {
+    display: inline-block;
+    margin: 4px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 700;
+    font-size: 13px;
+}
+.checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.checkbox-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    font-weight: 700;
+    color: #334155;
+    transition: 0.2s;
+}
+
+.checkbox-card input {
+    width: 18px;
+    height: 18px;
+    accent-color: #2563eb;
+}
+
+.checkbox-card:hover {
+    border-color: #2563eb;
+}
+
+.checkbox-card:has(input:checked) {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1d4ed8;
+}
+.schedule-form-box {
+    max-width: 950px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+    gap: 18px;
+}
+
+.form-grid .form-group {
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}

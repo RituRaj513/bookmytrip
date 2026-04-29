@@ -16,6 +16,25 @@
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
 
+        <!-- Transport Filter Tabs -->
+        <div class="filter-tabs">
+            <a class="tab-btn"
+               th:classappend="${selectedType == null} ? ' active'"
+               th:href="@{/admin/schedules}">All</a>
+
+            <a class="tab-btn"
+               th:classappend="${selectedType == 'BUS'} ? ' active'"
+               th:href="@{/admin/schedules(type='BUS')}">Bus</a>
+
+            <a class="tab-btn"
+               th:classappend="${selectedType == 'TRAIN'} ? ' active'"
+               th:href="@{/admin/schedules(type='TRAIN')}">Train</a>
+
+            <a class="tab-btn"
+               th:classappend="${selectedType == 'FLIGHT'} ? ' active'"
+               th:href="@{/admin/schedules(type='FLIGHT')}">Flight</a>
+        </div>
+
         <div class="table-wrap">
             <table>
                 <thead>
@@ -23,26 +42,54 @@
                     <th>ID</th>
                     <th>Route</th>
                     <th>Transport</th>
+                    <th>Type</th>
                     <th>Date</th>
+                    <th>Status</th>
                     <th>Departure</th>
                     <th>Arrival</th>
                     <th>Fare</th>
                     <th>Action</th>
                 </tr>
                 </thead>
+
                 <tbody>
                 <tr th:if="${#lists.isEmpty(schedules)}">
-                    <td colspan="8" class="empty-state">No schedules available.</td>
+                    <td colspan="10" class="empty-state">No schedules available.</td>
                 </tr>
 
                 <tr th:each="schedule, iter : ${schedules}">
                     <td th:text="${iter.count}"></td>
+
                     <td th:text="${schedule.route != null ? schedule.route.source + ' - ' + schedule.route.destination : 'N/A'}"></td>
+
                     <td th:text="${schedule.transport != null ? schedule.transport.name : 'N/A'}"></td>
+
+                    <td th:text="${schedule.transport != null && schedule.transport.type != null ? schedule.transport.type : 'N/A'}"></td>
+
                     <td th:text="${schedule.journeyDate != null ? schedule.journeyDate : 'N/A'}"></td>
+
+                    <td>
+                        <span th:if="${schedule.journeyDate != null and schedule.journeyDate.isBefore(T(java.time.LocalDate).now())}"
+                              class="badge expired">Expired</span>
+
+                        <span th:if="${schedule.journeyDate != null and schedule.journeyDate.isEqual(T(java.time.LocalDate).now())}"
+                              class="badge today">Today</span>
+
+                        <span th:if="${schedule.journeyDate != null and schedule.journeyDate.isEqual(T(java.time.LocalDate).now().plusDays(1))}"
+                              class="badge tomorrow">Tomorrow</span>
+
+                        <span th:if="${schedule.journeyDate != null and schedule.journeyDate.isAfter(T(java.time.LocalDate).now().plusDays(1))}"
+                              class="badge upcoming">Upcoming</span>
+
+                        <span th:if="${schedule.journeyDate == null}" class="badge expired">N/A</span>
+                    </td>
+
                     <td th:text="${schedule.departureTime != null ? schedule.departureTime : 'N/A'}"></td>
+
                     <td th:text="${schedule.arrivalTime != null ? schedule.arrivalTime : 'N/A'}"></td>
+
                     <td th:text="${schedule.fare != null ? '₹ ' + schedule.fare : '₹ 0'}"></td>
+
                     <td>
                         <div class="actions">
                             <a class="btn btn-warning" th:href="@{'/admin/schedules/edit/' + ${schedule.id}}">Edit</a>

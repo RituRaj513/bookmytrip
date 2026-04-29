@@ -16,5 +16,9 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
             LocalDate journeyDate
     );
 
-    List<Schedule> findByJourneyDateGreaterThanEqual(LocalDate journeyDate);
+    List<Schedule> findByJourneyDateGreaterThanEqualOrderByJourneyDateAsc(LocalDate journeyDate);
+
+    List<Schedule> findByTransport_TypeOrderByJourneyDateAsc(TransportType type);
+
+    List<Schedule> findAllByOrderByJourneyDateAsc();
 }
