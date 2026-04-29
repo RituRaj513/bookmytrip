@@ -117,6 +117,12 @@
 
             <button type="button" id="registerBtn" onclick="verifyOTPAndRegister()">Verify OTP & Register</button>
             <button type="button" class="secondary-btn" onclick="goLogin()">Go to Login</button>
+
+            <div id="adminBackBtn" style="display:none;">
+                <button type="button" onclick="goAdminUsers()" style="background:#ef4444;">
+                    ← Back
+                </button>
+            </div>
         </form>
 
         <div id="msg" class="msg"></div>
@@ -133,7 +139,6 @@
         msg.innerText = text;
     }
 
-    // 🔥 BUTTON LOADING
     function setLoading(btn, text){
         btn.innerText = text;
         btn.disabled = true;
@@ -146,7 +151,17 @@
         btn.style.opacity = "1";
     }
 
-    // ================= SEND OTP =================
+    document.addEventListener("DOMContentLoaded", function () {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("admin") === "true") {
+            document.getElementById("adminBackBtn").style.display = "block";
+        }
+    });
+
+    function goAdminUsers(){
+        window.location.href = "/admin/users";
+    }
+
     async function sendOTP(){
 
         const btn = document.getElementById("otpBtn");
@@ -191,7 +206,6 @@
         resetBtn(btn, "Send OTP");
     }
 
-    // ================= VERIFY OTP =================
     async function verifyOTPAndRegister(){
 
         const btn = document.getElementById("registerBtn");
@@ -220,7 +234,6 @@
                 showMsg("🎉 Registered! Password sent to mail", "success");
                 setTimeout(()=>{
 
-                    // 🔥 check admin flow
                     const params = new URLSearchParams(window.location.search);
 
                     if(params.get("admin") === "true"){
