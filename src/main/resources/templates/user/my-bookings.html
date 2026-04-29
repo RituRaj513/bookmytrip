@@ -3,7 +3,108 @@
 <head>
     <title>My Bookings</title>
     <link rel="stylesheet" th:href="@{/css/user.css}">
+
+    <style>
+        .booking-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .booking-stat-card {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 18px;
+            padding: 18px;
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .booking-stat-card:hover {
+            transform: translateY(-3px);
+            border-color: #38bdf8;
+        }
+
+        .active-stat {
+            background: linear-gradient(135deg, #2563eb, #06b6d4) !important;
+            border-color: #38bdf8 !important;
+        }
+
+        .booking-stat-card h4 {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .booking-stat-card p {
+            font-size: 30px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .booking-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: nowrap;
+        }
+
+        .download-btn {
+            background: #22c55e;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .cancel-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .cancelled-text {
+            color: #f87171;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .confirmed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            min-width: 1200px;
+        }
+    </style>
 </head>
+
 <body>
 <div class="layout">
     <div th:replace="~{user/fragments :: sidebar}"></div>
@@ -11,9 +112,14 @@
     <div class="main">
         <div class="topbar">
             <div class="page-title">My Bookings</div>
-            <a class="btn btn-primary" th:href="@{/}">Book New Ticket</a>
-        </div>
 
+            <div style="display:flex; gap:10px;">
+                <a class="btn btn-primary" th:href="@{/}">Book New Ticket</a>
+
+                <!-- BACK BUTTON -->
+                <a class="btn btn-danger" th:href="@{/user/dashboard}">Back</a>
+            </div>
+        </div>
         <div th:if="${success}"
              style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;padding:12px 16px;border-radius:10px;margin-bottom:16px;"
              th:text="${success}">
@@ -24,19 +130,50 @@
              th:text="${error}">
         </div>
 
+        <div class="booking-stats">
+            <a class="booking-stat-card"
+               th:classappend="${selectedFilter == 'ALL'} ? ' active-stat'"
+               th:href="@{/user/my-bookings(filter='ALL')}">
+                <h4>Total Tickets</h4>
+                <p th:text="${totalBookings}">0</p>
+            </a>
+
+            <a class="booking-stat-card"
+               th:classappend="${selectedFilter == 'TODAY'} ? ' active-stat'"
+               th:href="@{/user/my-bookings(filter='TODAY')}">
+                <h4>Booked Today</h4>
+                <p th:text="${todayBookings}">0</p>
+            </a>
+
+            <a class="booking-stat-card"
+               th:classappend="${selectedFilter == 'COMPLETED'} ? ' active-stat'"
+               th:href="@{/user/my-bookings(filter='COMPLETED')}">
+                <h4>Completed Trips</h4>
+                <p th:text="${completedTrips}">0</p>
+            </a>
+
+            <a class="booking-stat-card"
+               th:classappend="${selectedFilter == 'CANCELLED'} ? ' active-stat'"
+               th:href="@{/user/my-bookings(filter='CANCELLED')}">
+                <h4>Cancelled</h4>
+                <p th:text="${cancelledBookings}">0</p>
+            </a>
+        </div>
+
         <div class="card" style="margin-bottom:20px;">
             <h3 style="margin-bottom:10px;">Booking Management</h3>
-            <p class="subtext">Your ticket history and active bookings will appear here.</p>
+            <p class="subtext">Click cards above to filter booking details.</p>
         </div>
 
         <div class="table-wrap">
             <table>
                 <thead>
                 <tr>
+                    <th>S.No</th>
                     <th>Booking ID</th>
                     <th>Passenger</th>
                     <th>Route</th>
-                    <th>Date</th>
+                    <th>Journey Date</th>
                     <th>Seat</th>
                     <th>Status</th>
                     <th>Fare</th>
@@ -44,34 +181,61 @@
                     <th>Action</th>
                 </tr>
                 </thead>
+
                 <tbody>
                 <tr th:if="${#lists.isEmpty(bookings)}">
-                    <td colspan="9" class="empty-state">No bookings available yet.</td>
+                    <td colspan="10" class="empty-state">No bookings found for this filter.</td>
                 </tr>
 
-                <tr th:each="booking : ${bookings}">
-                    <td th:text="${booking.bookingReference != null ? booking.bookingReference : booking.id}"></td>
-                    <td th:text="${booking.passengerName}"></td>
-                    <td th:text="${booking.schedule != null && booking.schedule.route != null ? booking.schedule.route.source + ' → ' + booking.schedule.route.destination : 'N/A'}"></td>
-                    <td th:text="${booking.schedule != null ? booking.schedule.journeyDate : 'N/A'}"></td>
-                    <td th:text="${booking.seatNumber != null ? booking.seatNumber : 'N/A'}"></td>
-                    <td th:text="${booking.status}"></td>
-                    <td th:text="${booking.amount != null ? '₹ ' + booking.amount : '₹ 0.0'}"></td>
-                    <td th:text="${booking.refundAmount != null ? '₹ ' + booking.refundAmount : '—'}"></td>
-                    <td>
-                        <span th:if="${booking.status == 'CANCELLED'}"
-                              style="color:#f87171;font-weight:600;">Cancelled</span>
+                <tr th:each="booking, iter : ${bookings}">
+                    <td th:text="${iter.count}"></td>
 
-                        <form th:if="${booking.status != 'CANCELLED'}"
-                              th:action="@{'/user/my-bookings/cancel/' + ${booking.id}}"
-                              method="post"
-                              style="display:inline;">
-                            <button type="submit"
-                                    onclick="return confirm('Are you sure you want to cancel this ticket?')"
-                                    style="background:#ef4444;color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;">
-                                Cancel Ticket
-                            </button>
-                        </form>
+                    <td th:text="${booking.bookingReference != null ? booking.bookingReference : booking.id}"></td>
+
+                    <td th:text="${booking.passengerName != null ? booking.passengerName : 'N/A'}"></td>
+
+                    <td th:text="${booking.schedule != null && booking.schedule.route != null ? booking.schedule.route.source + ' → ' + booking.schedule.route.destination : 'N/A'}"></td>
+
+                    <td th:text="${booking.schedule != null ? booking.schedule.journeyDate : 'N/A'}"></td>
+
+                    <td th:text="${booking.seatNumber != null ? booking.seatNumber : 'N/A'}"></td>
+
+                    <td>
+                        <span th:if="${booking.status == 'CONFIRMED'}"
+                              class="status-badge confirmed">CONFIRMED</span>
+
+                        <span th:if="${booking.status == 'CANCELLED'}"
+                              class="status-badge cancelled">CANCELLED</span>
+                    </td>
+
+                    <td th:text="${booking.amount != null ? '₹ ' + booking.amount : '₹ 0.0'}"></td>
+
+                    <td th:text="${booking.refundAmount != null ? '₹ ' + booking.refundAmount : '—'}"></td>
+
+                    <td>
+                        <div class="booking-actions">
+                            <a th:if="${booking.status != 'CANCELLED'}"
+                               class="download-btn"
+                               th:href="@{'/user/ticket/pdf/' + ${booking.id}}">
+                                Download
+                            </a>
+
+                            <form th:if="${booking.status != 'CANCELLED'}"
+                                  th:action="@{'/user/my-bookings/cancel/' + ${booking.id}}"
+                                  method="post"
+                                  style="display:inline;">
+                                <button class="cancel-btn"
+                                        type="submit"
+                                        onclick="return confirm('Are you sure you want to cancel this ticket?')">
+                                    Cancel
+                                </button>
+                            </form>
+
+                            <span th:if="${booking.status == 'CANCELLED'}"
+                                  class="cancelled-text">
+                                Cancelled
+                            </span>
+                        </div>
                     </td>
                 </tr>
                 </tbody>

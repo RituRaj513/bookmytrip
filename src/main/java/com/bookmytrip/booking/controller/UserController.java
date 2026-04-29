@@ -134,12 +134,78 @@ public class UserController {
     }
 
     @GetMapping("/my-bookings")
-    public String myBookings(Authentication authentication, HttpSession session, Model model) {
+    public String myBookings(@RequestParam(required = false, defaultValue = "ALL") String filter,
+                             Authentication authentication,
+                             HttpSession session,
+                             Model model) {
+
         User user = getLoggedInUser(authentication, session);
         if (user == null) return "redirect:/login";
 
+        List<Booking> allBookings = bookingRepository.findByUserOrderByIdDesc(user);
+
+        LocalDate today = LocalDate.now();
+        LocalDate tomorrow = today.plusDays(1);
+
+        long totalBookings = allBookings.size();
+
+        long todayBookings = allBookings.stream()
+                .filter(b -> b.getBookingDate() != null
+                        && b.getBookingDate().toLocalDate().isEqual(today))
+                .count();
+
+        long completedTrips = allBookings.stream()
+                .filter(b -> b.getSchedule() != null
+                        && b.getSchedule().getJourneyDate() != null
+                        && b.getSchedule().getJourneyDate().isBefore(today))
+                .count();
+
+        long tomorrowTrips = allBookings.stream()
+                .filter(b -> b.getSchedule() != null
+                        && b.getSchedule().getJourneyDate() != null
+                        && b.getSchedule().getJourneyDate().isEqual(tomorrow))
+                .count();
+
+        long cancelledBookings = allBookings.stream()
+                .filter(b -> b.getStatus() != null
+                        && b.getStatus().equalsIgnoreCase("CANCELLED"))
+                .count();
+
+        List<Booking> bookings = allBookings;
+
+        if ("TODAY".equalsIgnoreCase(filter)) {
+            bookings = allBookings.stream()
+                    .filter(b -> b.getBookingDate() != null
+                            && b.getBookingDate().toLocalDate().isEqual(today))
+                    .toList();
+        } else if ("COMPLETED".equalsIgnoreCase(filter)) {
+            bookings = allBookings.stream()
+                    .filter(b -> b.getSchedule() != null
+                            && b.getSchedule().getJourneyDate() != null
+                            && b.getSchedule().getJourneyDate().isBefore(today))
+                    .toList();
+        } else if ("TOMORROW".equalsIgnoreCase(filter)) {
+            bookings = allBookings.stream()
+                    .filter(b -> b.getSchedule() != null
+                            && b.getSchedule().getJourneyDate() != null
+                            && b.getSchedule().getJourneyDate().isEqual(tomorrow))
+                    .toList();
+        } else if ("CANCELLED".equalsIgnoreCase(filter)) {
+            bookings = allBookings.stream()
+                    .filter(b -> b.getStatus() != null
+                            && b.getStatus().equalsIgnoreCase("CANCELLED"))
+                    .toList();
+        }
+
         model.addAttribute("user", user);
-        model.addAttribute("bookings", bookingRepository.findByUserOrderByIdDesc(user));
+        model.addAttribute("bookings", bookings);
+        model.addAttribute("totalBookings", totalBookings);
+        model.addAttribute("todayBookings", todayBookings);
+        model.addAttribute("completedTrips", completedTrips);
+        model.addAttribute("tomorrowTrips", tomorrowTrips);
+        model.addAttribute("cancelledBookings", cancelledBookings);
+        model.addAttribute("selectedFilter", filter);
+
         return "user/my-bookings";
     }
 
@@ -255,6 +321,7 @@ public class UserController {
                           @RequestParam String passengerName,
                           @RequestParam String gender,
                           @RequestParam Integer age,
+                          @RequestParam(required = false) Double amount,
                           @RequestParam(required = false) String seatPreference,
                           @RequestParam(required = false) String notes,
                           @RequestParam String selectedSeat,
@@ -273,6 +340,7 @@ public class UserController {
         model.addAttribute("seatPreference", seatPreference);
         model.addAttribute("notes", notes);
         model.addAttribute("selectedSeat", selectedSeat);
+        model.addAttribute("amount", amount != null ? amount : schedule.getFare());
 
         return "user/payment";
     }
@@ -281,6 +349,7 @@ public class UserController {
     public String confirmBooking(@PathVariable Long id,
                                  @RequestParam String passengerName,
                                  @RequestParam(required = false) String selectedSeat,
+                                 @RequestParam(required = false) Double amount,
                                  @RequestParam String paymentMode,
                                  @RequestParam String paymentStatus,
                                  @RequestParam String transactionId,
@@ -313,7 +382,7 @@ public class UserController {
         booking.setPassengerName(passengerName);
         booking.setSeatNumber(selectedSeat);
         booking.setSeatsBooked(1);
-        booking.setAmount(schedule.getFare());
+        booking.setAmount(amount != null ? amount : schedule.getFare());
         booking.setStatus("CONFIRMED");
         booking.setPaymentMode(paymentMode);
         booking.setPaymentStatus(paymentStatus);

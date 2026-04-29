@@ -82,6 +82,7 @@
 
                     <input type="hidden" name="passengerName" th:value="${passengerName}">
                     <input type="hidden" name="selectedSeat" th:value="${selectedSeat}">
+                    <input type="hidden" name="amount" th:value="${amount != null ? amount : schedule.fare}">
                     <input type="hidden" name="paymentStatus" value="PAID">
                     <input type="hidden" name="transactionId" id="transactionId">
 
@@ -196,7 +197,7 @@
                 </div>
 
                 <div class="fare-box">
-                    ₹ <span th:text="${schedule.fare}"></span>
+                    ₹ <span th:text="${amount != null ? amount : schedule.fare}"></span>
                 </div>
             </div>
         </div>
