@@ -7,43 +7,102 @@
 <body>
 <div class="layout">
     <div th:replace="admin/fragments :: sidebar"></div>
+
     <div class="main">
         <div class="topbar">
             <div class="page-title">Routes</div>
             <a class="btn btn-primary" th:href="@{/admin/routes/new}">+ Add Route</a>
         </div>
+
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+        <!-- SEARCH BOX -->
+        <div class="card" style="margin-bottom:20px;">
+            <input type="text"
+                   id="routeSearchInput"
+                   placeholder="Search route by source, destination or distance..."
+                   onkeyup="searchRoutes()">
+        </div>
+
         <div class="table-wrap">
             <table>
                 <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>S.No</th>
                     <th>Source</th>
                     <th>Destination</th>
                     <th>Distance</th>
-                    <th>Fare</th>
                     <th>Action</th>
                 </tr>
+                </thead>
+
                 <tbody>
                 <tr th:if="${#lists.isEmpty(routes)}">
-                    <td colspan="6" class="empty-state">No routes available.</td>
+                    <td colspan="5" class="empty-state">No routes available.</td>
                 </tr>
 
-                <tr th:each="route, iter : ${routes}">
+                <tr th:each="route, iter : ${routes}" class="route-row">
                     <td th:text="${iter.count}"></td>
-                    <td th:text="${route.source}"></td>
-                    <td th:text="${route.destination}"></td>
-                    <td th:text="${route.distanceKm}"></td>
-                    <td th:text="${route.baseFare}"></td>
+
                     <td>
-                        <a class="btn btn-warning" th:href="@{'/admin/routes/edit/' + ${route.id}}">Edit</a>
-                        <a class="btn btn-danger" th:href="@{'/admin/routes/delete/' + ${route.id}}">Delete</a>
+                        <span class="badge today"
+                              th:text="${route.source != null ? route.source : 'N/A'}"></span>
                     </td>
+
+                    <td>
+                        <span class="badge tomorrow"
+                              th:text="${route.destination != null ? route.destination : 'N/A'}"></span>
+                    </td>
+
+                    <td th:text="${route.distanceKm != null ? route.distanceKm + ' KM' : 'N/A'}"></td>
+
+                    <td>
+                        <div class="floating-actions">
+                            <a class="btn btn-warning"
+                               th:href="@{'/admin/routes/edit/' + ${route.id}}">
+                                ✏ Edit
+                            </a>
+
+                            <a class="btn btn-danger"
+                               th:href="@{'/admin/routes/delete/' + ${route.id}}"
+                               onclick="return confirm('Are you sure you want to delete this route?')">
+                                🗑 Delete
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr id="noRoutesFound" style="display:none;">
+                    <td colspan="5" class="empty-state">No matching routes found.</td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<script>
+    function searchRoutes() {
+        const input = document.getElementById("routeSearchInput").value.toLowerCase();
+        const rows = document.querySelectorAll(".route-row");
+        const noRoutesFound = document.getElementById("noRoutesFound");
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+
+            if (text.includes(input)) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        noRoutesFound.style.display = visibleCount === 0 ? "" : "none";
+    }
+</script>
+
 </body>
 </html>

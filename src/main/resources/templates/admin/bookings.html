@@ -15,33 +15,42 @@
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
 
+        <!-- 🔍 SEARCH BAR -->
+        <div style="margin-bottom:20px;">
+            <input type="text" id="searchInput"
+                   placeholder="Search by user, passenger, booking ref..."
+                   style="width:100%;padding:12px;border-radius:12px;border:1px solid #ccc;">
+        </div>
+
+        <!-- STATS -->
         <div class="grid" style="margin-bottom:20px;">
-            <div class="card" onclick="filterBookings('ALL')" style="cursor:pointer;">
+            <div class="card" onclick="filterBookings('ALL')">
                 <h3>Total Bookings</h3>
                 <h2 th:text="${totalBookings}">0</h2>
             </div>
 
-            <div class="card" onclick="filterBookings('CONFIRMED')" style="cursor:pointer;">
+            <div class="card" onclick="filterBookings('CONFIRMED')">
                 <h3>Confirmed</h3>
                 <h2 th:text="${confirmedCount}">0</h2>
             </div>
 
-            <div class="card" onclick="filterBookings('CANCELLED')" style="cursor:pointer;">
+            <div class="card" onclick="filterBookings('CANCELLED')">
                 <h3>Cancelled</h3>
                 <h2 th:text="${cancelledCount}">0</h2>
             </div>
 
-            <div class="card" onclick="filterBookings('TODAY')" style="cursor:pointer;">
+            <div class="card" onclick="filterBookings('TODAY')">
                 <h3>Today</h3>
                 <h2 th:text="${todayBookings}">0</h2>
             </div>
 
-            <div class="card" onclick="filterBookings('YESTERDAY')" style="cursor:pointer;">
+            <div class="card" onclick="filterBookings('YESTERDAY')">
                 <h3>Yesterday</h3>
                 <h2 th:text="${yesterdayBookings}">0</h2>
             </div>
         </div>
 
+        <!-- TABLE -->
         <div class="table-wrap">
             <table>
                 <thead>
@@ -64,15 +73,20 @@
 
                 <tr th:each="booking, iter : ${bookings}"
                     class="booking-row"
-                    th:attr="data-status=${booking.status}, data-date=${booking.bookingDate != null ? #temporals.format(booking.bookingDate, 'yyyy-MM-dd') : ''}">
+                    th:attr="data-status=${booking.status},
+                             data-date=${booking.bookingDate != null ? #temporals.format(booking.bookingDate, 'yyyy-MM-dd') : ''}">
 
                     <td th:text="${iter.count}"></td>
 
-                    <td th:text="${booking.bookingReference != null ? booking.bookingReference : 'N/A'}"></td>
+                    <td class="searchable"
+                        th:text="${booking.bookingReference != null ? booking.bookingReference : ''}"></td>
 
-                    <td th:text="${booking.user != null ? ((booking.user.firstName != null ? booking.user.firstName : '') + ' ' + (booking.user.lastName != null ? booking.user.lastName : '')) : 'N/A'}"></td>
+                    <td class="searchable"
+                        th:text="${booking.user != null ? ((booking.user.firstName != null ? booking.user.firstName : '') + ' ' + (booking.user.lastName != null ? booking.user.lastName : '')) : ''}">
+                    </td>
 
-                    <td th:text="${booking.passengerName != null ? booking.passengerName : 'N/A'}"></td>
+                    <td class="searchable"
+                        th:text="${booking.passengerName != null ? booking.passengerName : ''}"></td>
 
                     <td th:text="${booking.seatNumber != null ? booking.seatNumber : 'N/A'}"></td>
 
@@ -87,7 +101,7 @@
                     <td th:text="'₹ ' + ${booking.amount}"></td>
 
                     <td>
-                        <div class="actions">
+                        <div class="floating-actions">
                             <a class="btn btn-primary" th:href="@{'/admin/bookings/' + ${booking.id}}">View</a>
                             <a class="btn btn-danger"
                                th:href="@{'/admin/bookings/delete/' + ${booking.id}}"
@@ -97,7 +111,7 @@
                 </tr>
 
                 <tr id="noFilteredBookings" style="display:none;">
-                    <td colspan="8" class="empty-state">No bookings found for selected filter.</td>
+                    <td colspan="8" class="empty-state">No bookings found.</td>
                 </tr>
                 </tbody>
             </table>
@@ -106,6 +120,18 @@
 </div>
 
 <script>
+    // 🔍 SEARCH FUNCTION
+    document.getElementById("searchInput").addEventListener("keyup", function () {
+        const value = this.value.toLowerCase();
+        const rows = document.querySelectorAll(".booking-row");
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(value) ? "" : "none";
+        });
+    });
+
+    // EXISTING FILTER CODE (same)
     function getTodayDate() {
         const d = new Date();
         return d.toISOString().split("T")[0];
@@ -132,23 +158,14 @@
 
             let show = false;
 
-            if (filterType === "ALL") {
-                show = true;
-            } else if (filterType === "CONFIRMED") {
-                show = status && status.toUpperCase() === "CONFIRMED";
-            } else if (filterType === "CANCELLED") {
-                show = status && status.toUpperCase() === "CANCELLED";
-            } else if (filterType === "TODAY") {
-                show = date === today;
-            } else if (filterType === "YESTERDAY") {
-                show = date === yesterday;
-            }
+            if (filterType === "ALL") show = true;
+            else if (filterType === "CONFIRMED") show = status === "CONFIRMED";
+            else if (filterType === "CANCELLED") show = status === "CANCELLED";
+            else if (filterType === "TODAY") show = date === today;
+            else if (filterType === "YESTERDAY") show = date === yesterday;
 
             row.style.display = show ? "" : "none";
-
-            if (show) {
-                visibleCount++;
-            }
+            if (show) visibleCount++;
         });
 
         noDataRow.style.display = visibleCount === 0 ? "" : "none";
