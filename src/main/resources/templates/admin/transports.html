@@ -18,6 +18,14 @@
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
 
+        <!-- SEARCH BOX -->
+        <div class="card" style="margin-bottom:20px;">
+            <input type="text"
+                   id="transportSearchInput"
+                   placeholder="Search by name, number, category or type..."
+                   onkeyup="searchTransports()">
+        </div>
+
         <!-- FILTER TABS -->
         <div class="filter-tabs">
             <a class="tab-btn"
@@ -41,7 +49,7 @@
             <table>
                 <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>S.No</th>
                     <th>Name</th>
                     <th>Number</th>
                     <th>Category</th>
@@ -55,14 +63,17 @@
                     <td colspan="6" class="empty-state">No transports available.</td>
                 </tr>
 
-                <tr th:each="transport, iter : ${transports}">
+                <tr th:each="transport, iter : ${transports}" class="transport-row">
                     <td th:text="${iter.count}"></td>
 
                     <td th:text="${transport.name != null ? transport.name : 'N/A'}"></td>
 
                     <td th:text="${transport.number != null ? transport.number : 'N/A'}"></td>
 
-                    <td th:text="${transport.category != null ? transport.category : 'N/A'}"></td>
+                    <td>
+                        <span class="category-chip"
+                              th:text="${transport.category != null ? transport.category : 'N/A'}"></span>
+                    </td>
 
                     <td>
                         <span th:if="${transport.type != null and transport.type.name() == 'BUS'}"
@@ -79,20 +90,50 @@
                     </td>
 
                     <td>
-                        <div class="actions">
-                            <a class="btn btn-warning" th:href="@{'/admin/transports/edit/' + ${transport.id}}">Edit</a>
+                        <div class="floating-actions">
+                            <a class="btn btn-warning" th:href="@{'/admin/transports/edit/' + ${transport.id}}">
+                                ✏ Edit
+                            </a>
                             <a class="btn btn-danger"
                                th:href="@{'/admin/transports/delete/' + ${transport.id}}"
                                onclick="return confirm('Are you sure you want to delete this transport?')">
-                                Delete
+                                🗑 Delete
                             </a>
                         </div>
                     </td>
+                </tr>
+
+                <tr id="noTransportsFound" style="display:none;">
+                    <td colspan="6" class="empty-state">No matching transports found.</td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<script>
+    function searchTransports() {
+        const input = document.getElementById("transportSearchInput").value.toLowerCase();
+        const rows = document.querySelectorAll(".transport-row");
+        const noTransportsFound = document.getElementById("noTransportsFound");
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+
+            if (text.includes(input)) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        noTransportsFound.style.display = visibleCount === 0 ? "" : "none";
+    }
+</script>
+
 </body>
 </html>
