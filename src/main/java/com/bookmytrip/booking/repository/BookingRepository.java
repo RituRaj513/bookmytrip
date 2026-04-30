@@ -17,10 +17,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     boolean existsByScheduleIdAndSeatNumberAndStatus(Long scheduleId, String seatNumber, String status);
 
-    List<Booking> findByScheduleId(Long scheduleId);
-
-    boolean existsByScheduleIdAndSeatNumber(Long scheduleId, String seatNumber);
-
     boolean existsByUserId(Long userId);
 
     void deleteByUserId(Long userId);

@@ -16,12 +16,32 @@
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
 
-        <!-- SEARCH BOX -->
-        <div class="card" style="margin-bottom:20px;">
+        <!-- SEARCH + FILTER -->
+        <div class="card" style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap;">
+
+            <!-- SEARCH -->
             <input type="text"
                    id="routeSearchInput"
-                   placeholder="Search route by source, destination or distance..."
-                   onkeyup="searchRoutes()">
+                   placeholder="Search route..."
+                   onkeyup="searchRoutes()"
+                   style="flex:1;">
+
+            <!-- ROUTE FILTER -->
+            <select id="routeFilter" onchange="filterByRoute()">
+                <option value="">All Routes</option>
+                <option th:each="route : ${routes}"
+                        th:value="${route.source + ' - ' + route.destination}"
+                        th:text="${route.source + ' - ' + route.destination}">
+                </option>
+            </select>
+
+            <!-- SORT -->
+            <select onchange="sortRoutes(this.value)">
+                <option value="">Sort</option>
+                <option value="LOW">Distance Low → High</option>
+                <option value="HIGH">Distance High → Low</option>
+            </select>
+
         </div>
 
         <div class="table-wrap">
@@ -36,7 +56,8 @@
                 </tr>
                 </thead>
 
-                <tbody>
+                <tbody id="routeTableBody">
+
                 <tr th:if="${#lists.isEmpty(routes)}">
                     <td colspan="5" class="empty-state">No routes available.</td>
                 </tr>
@@ -54,7 +75,8 @@
                               th:text="${route.destination != null ? route.destination : 'N/A'}"></span>
                     </td>
 
-                    <td th:text="${route.distanceKm != null ? route.distanceKm + ' KM' : 'N/A'}"></td>
+                    <td class="distance"
+                        th:text="${route.distanceKm != null ? route.distanceKm + ' KM' : '0'}"></td>
 
                     <td>
                         <div class="floating-actions">
@@ -75,6 +97,7 @@
                 <tr id="noRoutesFound" style="display:none;">
                     <td colspan="5" class="empty-state">No matching routes found.</td>
                 </tr>
+
                 </tbody>
             </table>
         </div>
@@ -82,6 +105,8 @@
 </div>
 
 <script>
+
+
     function searchRoutes() {
         const input = document.getElementById("routeSearchInput").value.toLowerCase();
         const rows = document.querySelectorAll(".route-row");
@@ -102,6 +127,33 @@
 
         noRoutesFound.style.display = visibleCount === 0 ? "" : "none";
     }
+
+    // 🎯 ROUTE FILTER
+    function filterByRoute() {
+        const selected = document.getElementById("routeFilter").value.toLowerCase();
+        const rows = document.querySelectorAll(".route-row");
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = selected === "" || text.includes(selected) ? "" : "none";
+        });
+    }
+
+
+    function sortRoutes(type) {
+        const tbody = document.getElementById("routeTableBody");
+        const rows = Array.from(document.querySelectorAll(".route-row"));
+
+        rows.sort((a, b) => {
+            const d1 = parseFloat(a.querySelector(".distance").innerText);
+            const d2 = parseFloat(b.querySelector(".distance").innerText);
+
+            return type === "LOW" ? d1 - d2 : d2 - d1;
+        });
+
+        rows.forEach(row => tbody.appendChild(row));
+    }
+
 </script>
 
 </body>

@@ -20,8 +20,16 @@
         <div class="card" style="margin-bottom:20px;">
             <input type="text"
                    id="scheduleSearchInput"
-                   placeholder="Search by route, transport, type, date, time or fare..."
+                   placeholder="Search schedules..."
                    onkeyup="searchSchedules()">
+        </div>
+
+        <!-- DATE FILTER -->
+        <div class="filter-tabs">
+            <button class="tab-btn" onclick="filterByDate('TODAY')">Today</button>
+            <button class="tab-btn" onclick="filterByDate('TOMORROW')">Tomorrow</button>
+            <button class="tab-btn" onclick="filterByDate('UPCOMING')">Upcoming</button>
+            <button class="tab-btn" onclick="filterByDate('EXPIRED')">Expired</button>
         </div>
 
         <!-- Transport Filter Tabs -->
@@ -72,21 +80,10 @@
 
                     <td th:text="${schedule.transport != null ? schedule.transport.name : 'N/A'}"></td>
 
-                    <td>
-                        <span th:if="${schedule.transport != null && schedule.transport.type != null && schedule.transport.type.name() == 'BUS'}"
-                              class="badge today">BUS</span>
+                    <td th:text="${schedule.transport != null && schedule.transport.type != null ? schedule.transport.type : 'N/A'}"></td>
 
-                        <span th:if="${schedule.transport != null && schedule.transport.type != null && schedule.transport.type.name() == 'TRAIN'}"
-                              class="badge tomorrow">TRAIN</span>
-
-                        <span th:if="${schedule.transport != null && schedule.transport.type != null && schedule.transport.type.name() == 'FLIGHT'}"
-                              class="badge upcoming">FLIGHT</span>
-
-                        <span th:if="${schedule.transport == null || schedule.transport.type == null}"
-                              class="badge expired">N/A</span>
-                    </td>
-
-                    <td th:text="${schedule.journeyDate != null ? schedule.journeyDate : 'N/A'}"></td>
+                    <td class="date-cell"
+                        th:text="${schedule.journeyDate != null ? schedule.journeyDate : 'N/A'}"></td>
 
                     <td>
                         <span th:if="${schedule.journeyDate != null and schedule.journeyDate.isBefore(T(java.time.LocalDate).now())}"
@@ -100,14 +97,10 @@
 
                         <span th:if="${schedule.journeyDate != null and schedule.journeyDate.isAfter(T(java.time.LocalDate).now().plusDays(1))}"
                               class="badge upcoming">Upcoming</span>
-
-                        <span th:if="${schedule.journeyDate == null}" class="badge expired">N/A</span>
                     </td>
 
                     <td th:text="${schedule.departureTime != null ? schedule.departureTime : 'N/A'}"></td>
-
                     <td th:text="${schedule.arrivalTime != null ? schedule.arrivalTime : 'N/A'}"></td>
-
                     <td th:text="${schedule.fare != null ? '₹ ' + schedule.fare : '₹ 0'}"></td>
 
                     <td>
@@ -117,7 +110,7 @@
                             </a>
                             <a class="btn btn-danger"
                                th:href="@{'/admin/schedules/delete/' + ${schedule.id}}"
-                               onclick="return confirm('Are you sure you want to delete this schedule?')">
+                               onclick="return confirm('Delete this schedule?')">
                                 🗑 Delete
                             </a>
                         </div>
@@ -125,7 +118,7 @@
                 </tr>
 
                 <tr id="noSchedulesFound" style="display:none;">
-                    <td colspan="10" class="empty-state">No matching schedules found.</td>
+                    <td colspan="10" class="empty-state">No schedules found.</td>
                 </tr>
                 </tbody>
             </table>
@@ -134,26 +127,43 @@
 </div>
 
 <script>
+
+    // SEARCH
     function searchSchedules() {
         const input = document.getElementById("scheduleSearchInput").value.toLowerCase();
         const rows = document.querySelectorAll(".schedule-row");
-        const noSchedulesFound = document.getElementById("noSchedulesFound");
-
-        let visibleCount = 0;
 
         rows.forEach(row => {
             const text = row.innerText.toLowerCase();
-
-            if (text.includes(input)) {
-                row.style.display = "";
-                visibleCount++;
-            } else {
-                row.style.display = "none";
-            }
+            row.style.display = text.includes(input) ? "" : "none";
         });
-
-        noSchedulesFound.style.display = visibleCount === 0 ? "" : "none";
     }
+
+    // DATE FILTER
+    function filterByDate(type) {
+        const today = new Date().toISOString().split("T")[0];
+
+        const tomorrowDate = new Date();
+        tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+        const tomorrow = tomorrowDate.toISOString().split("T")[0];
+
+        const rows = document.querySelectorAll(".schedule-row");
+
+        rows.forEach(row => {
+            const dateText = row.querySelector(".date-cell").innerText.trim();
+
+            let show = true;
+
+            if (type === "TODAY") show = dateText === today;
+            else if (type === "TOMORROW") show = dateText === tomorrow;
+            else if (type === "UPCOMING") show = dateText > tomorrow;
+            else if (type === "EXPIRED") show = dateText < today;
+            else show = true;
+
+            row.style.display = show ? "" : "none";
+        });
+    }
+
 </script>
 
 </body>

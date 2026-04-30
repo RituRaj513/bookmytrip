@@ -17,12 +17,12 @@ public class OtpService {
         this.otpRepository = otpRepository;
     }
 
-    @Transactional   // 🔥 VERY IMPORTANT (FIX)
+    @Transactional
     public String generateOtp(String email) {
 
         String otp = String.valueOf(new Random().nextInt(900000) + 100000);
 
-        // 🔥 OLD OTP DELETE
+
         otpRepository.deleteByEmail(email);
 
         Otp otpEntity = new Otp();
