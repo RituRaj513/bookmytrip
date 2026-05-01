@@ -19,33 +19,13 @@
     <a th:href="@{/user/help}" class="nav-link">Help & Support</a>
 
     <div sec:authorize="hasAnyAuthority('ADMIN_PANEL','MANAGE_USERS','MANAGE_BOOKINGS','MANAGE_ROUTES','MANAGE_TRANSPORTS','MANAGE_SCHEDULES')">
-        <hr style="margin:20px 0; border-color:rgba(255,255,255,0.15);">
-        <p style="color:#94a3b8;font-size:12px;margin-bottom:10px;">ADMIN ACCESS</p>
+    <hr style="margin:20px 0; border-color:rgba(255,255,255,0.15);">
+    <p style="color:#94a3b8;font-size:12px;margin-bottom:10px;">ADMIN ACCESS</p>
 
-        <a sec:authorize="hasAuthority('ADMIN_PANEL')" th:href="@{/admin/dashboard}" class="nav-link">
-            Admin Dashboard
-        </a>
-
-        <a sec:authorize="hasAuthority('MANAGE_USERS')" th:href="@{/admin/users}" class="nav-link">
-            Users Management
-        </a>
-
-        <a sec:authorize="hasAuthority('MANAGE_BOOKINGS')" th:href="@{/admin/bookings}" class="nav-link">
-            Bookings Management
-        </a>
-
-        <a sec:authorize="hasAuthority('MANAGE_ROUTES')" th:href="@{/admin/routes}" class="nav-link">
-            Routes Management
-        </a>
-
-        <a sec:authorize="hasAuthority('MANAGE_TRANSPORTS')" th:href="@{/admin/transports}" class="nav-link">
-            Transports Management
-        </a>
-
-        <a sec:authorize="hasAuthority('MANAGE_SCHEDULES')" th:href="@{/admin/schedules}" class="nav-link">
-            Schedules Management
-        </a>
-    </div>
+    <a th:href="@{/admin/dashboard}" class="nav-link">
+        Admin Panel
+    </a>
+</div>
 
     <div class="nav-bottom">
         <form th:action="@{/logout}" method="post">

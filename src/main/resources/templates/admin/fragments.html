@@ -32,6 +32,13 @@
     <a sec:authorize="hasAnyAuthority('ADMIN','MANAGE_SCHEDULES')"
        th:href="@{/admin/schedules}" class="nav-link">Schedules</a>
 
+    <!-- 🔥 SWITCH BUTTON (FIXED) -->
+    <a th:href="@{/user/dashboard}"
+       class="nav-link"
+       sec:authorize="hasAuthority('ADMIN_PANEL') and !hasAuthority('ADMIN')">
+        🔄 Switch to User Panel
+    </a>
+
     <a sec:authorize="hasAuthority('ADMIN')"
        th:href="@{/admin/settings}" class="nav-link">Settings</a>
 

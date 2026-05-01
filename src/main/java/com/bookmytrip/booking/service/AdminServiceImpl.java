@@ -124,6 +124,8 @@ public class AdminServiceImpl implements AdminService {
             existingUser.setRoutesPermission(user.getRoutesPermission());
             existingUser.setTransportsPermission(user.getTransportsPermission());
             existingUser.setSchedulesPermission(user.getSchedulesPermission());
+            existingUser.setCanManageAdmins(user.isCanManageAdmins());
+            existingUser.setCanManageSelf(user.isCanManageSelf());
 
             // ✅ password only if changed
             if (user.getPassword() != null && !user.getPassword().isEmpty()) {

@@ -118,6 +118,25 @@
                     </div>
                 </div>
 
+                <!-- ================= EXTRA PERMISSIONS ================= -->
+
+                <div style="margin-top:20px;">
+                    <label style="font-weight:600;">Advanced Permissions</label>
+
+                    <div style="margin-top:10px;">
+                        <label>
+                            <input type="checkbox" th:field="*{canManageAdmins}">
+                            Can manage ADMIN users
+                        </label>
+                    </div>
+
+                    <div style="margin-top:10px;">
+                        <label>
+                            <input type="checkbox" th:field="*{canManageSelf}">
+                            Can manage own account
+                        </label>
+                    </div>
+                </div>
                 <!-- ================= ACTIONS ================= -->
 
                 <div class="actions" style="margin-top:20px;">

@@ -67,6 +67,11 @@ public class User {
     @Column(nullable = false)
     private PermissionLevel schedulesPermission = PermissionLevel.NO_ACCESS;
 
+    @Column(nullable = false)
+    private boolean canManageAdmins = false;
+
+    @Column(nullable = false)
+    private boolean canManageSelf = false;
     // ================= CONSTRUCTORS =================
     public User() {
     }
@@ -202,7 +207,21 @@ public class User {
     public void setSchedulesPermission(PermissionLevel schedulesPermission) {
         this.schedulesPermission = schedulesPermission;
     }
+    public boolean isCanManageAdmins() {
+        return canManageAdmins;
+    }
 
+    public void setCanManageAdmins(boolean canManageAdmins) {
+        this.canManageAdmins = canManageAdmins;
+    }
+
+    public boolean isCanManageSelf() {
+        return canManageSelf;
+    }
+
+    public void setCanManageSelf(boolean canManageSelf) {
+        this.canManageSelf = canManageSelf;
+    }
     // ================= HELPER METHODS =================
 
     public boolean canView(User.PermissionLevel permission) {
