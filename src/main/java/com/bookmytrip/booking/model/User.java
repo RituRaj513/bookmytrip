@@ -6,6 +6,12 @@ import jakarta.persistence.*;
 @Table(name = "users")
 public class User {
 
+    public enum PermissionLevel {
+        NO_ACCESS,
+        VIEW_ONLY,
+        ALLOW
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -37,23 +43,29 @@ public class User {
     private String profileImage;
 
     // ================= ADMIN PERMISSIONS =================
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private boolean canAccessAdminPanel = false;
+    private PermissionLevel adminPanelPermission = PermissionLevel.NO_ACCESS;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private boolean canManageUsers = false;
+    private PermissionLevel usersPermission = PermissionLevel.NO_ACCESS;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private boolean canManageBookings = false;
+    private PermissionLevel bookingsPermission = PermissionLevel.NO_ACCESS;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private boolean canManageRoutes = false;
+    private PermissionLevel routesPermission = PermissionLevel.NO_ACCESS;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private boolean canManageTransports = false;
+    private PermissionLevel transportsPermission = PermissionLevel.NO_ACCESS;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private boolean canManageSchedules = false;
+    private PermissionLevel schedulesPermission = PermissionLevel.NO_ACCESS;
 
     // ================= CONSTRUCTORS =================
     public User() {
@@ -143,51 +155,61 @@ public class User {
         this.profileImage = profileImage;
     }
 
-    public boolean isCanAccessAdminPanel() {
-        return canAccessAdminPanel;
+    public PermissionLevel getAdminPanelPermission() {
+        return adminPanelPermission;
     }
 
-    public void setCanAccessAdminPanel(boolean canAccessAdminPanel) {
-        this.canAccessAdminPanel = canAccessAdminPanel;
+    public void setAdminPanelPermission(PermissionLevel adminPanelPermission) {
+        this.adminPanelPermission = adminPanelPermission;
     }
 
-    public boolean isCanManageUsers() {
-        return canManageUsers;
+    public PermissionLevel getUsersPermission() {
+        return usersPermission;
     }
 
-    public void setCanManageUsers(boolean canManageUsers) {
-        this.canManageUsers = canManageUsers;
+    public void setUsersPermission(PermissionLevel usersPermission) {
+        this.usersPermission = usersPermission;
     }
 
-    public boolean isCanManageBookings() {
-        return canManageBookings;
+    public PermissionLevel getBookingsPermission() {
+        return bookingsPermission;
     }
 
-    public void setCanManageBookings(boolean canManageBookings) {
-        this.canManageBookings = canManageBookings;
+    public void setBookingsPermission(PermissionLevel bookingsPermission) {
+        this.bookingsPermission = bookingsPermission;
     }
 
-    public boolean isCanManageRoutes() {
-        return canManageRoutes;
+    public PermissionLevel getRoutesPermission() {
+        return routesPermission;
     }
 
-    public void setCanManageRoutes(boolean canManageRoutes) {
-        this.canManageRoutes = canManageRoutes;
+    public void setRoutesPermission(PermissionLevel routesPermission) {
+        this.routesPermission = routesPermission;
     }
 
-    public boolean isCanManageTransports() {
-        return canManageTransports;
+    public PermissionLevel getTransportsPermission() {
+        return transportsPermission;
     }
 
-    public void setCanManageTransports(boolean canManageTransports) {
-        this.canManageTransports = canManageTransports;
+    public void setTransportsPermission(PermissionLevel transportsPermission) {
+        this.transportsPermission = transportsPermission;
     }
 
-    public boolean isCanManageSchedules() {
-        return canManageSchedules;
+    public PermissionLevel getSchedulesPermission() {
+        return schedulesPermission;
     }
 
-    public void setCanManageSchedules(boolean canManageSchedules) {
-        this.canManageSchedules = canManageSchedules;
+    public void setSchedulesPermission(PermissionLevel schedulesPermission) {
+        this.schedulesPermission = schedulesPermission;
+    }
+
+    // ================= HELPER METHODS =================
+
+    public boolean canView(User.PermissionLevel permission) {
+        return permission == PermissionLevel.VIEW_ONLY || permission == PermissionLevel.ALLOW;
+    }
+
+    public boolean canPerform(User.PermissionLevel permission) {
+        return permission == PermissionLevel.ALLOW;
     }
 }

@@ -35,11 +35,8 @@ public class SecurityConfig {
                         .requestMatchers("/user/**")
                         .hasAnyAuthority("USER", "ADMIN")
 
-                        // ADMIN DASHBOARD ACCESS
-                        // ADMIN DASHBOARD ACCESS
                         .requestMatchers("/admin", "/admin/", "/admin/dashboard")
                         .hasAnyAuthority("ADMIN", "ADMIN_PANEL")
-
                         // USERS PAGE
                         .requestMatchers("/admin/users/**")
                         .hasAnyAuthority("ADMIN", "MANAGE_USERS")
@@ -72,7 +69,17 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login")
                         .usernameParameter("username")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/admin/post-login", true)
+                        .successHandler((request, response, authentication) -> {
+
+                            boolean isAdminRole = authentication.getAuthorities().stream()
+                                    .anyMatch(a -> a.getAuthority().equals("ADMIN"));
+
+                            if (isAdminRole) {
+                                response.sendRedirect("/admin/dashboard");
+                            } else {
+                                response.sendRedirect("/user/dashboard");
+                            }
+                        })
                         .failureUrl("/login?error=true")
                         .permitAll()
                 )

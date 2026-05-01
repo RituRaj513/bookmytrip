@@ -26,34 +26,54 @@ public class CustomUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("User not found");
         }
 
-        // 🔥 permissions list
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
 
-        // role
+        // ROLE
         authorities.add(new SimpleGrantedAuthority(user.getRole()));
 
-        // custom permissions
-        if (user.isCanAccessAdminPanel()) {
+        // ADMIN ROLE = FULL ACCESS
+        if ("ADMIN".equalsIgnoreCase(user.getRole())) {
+            authorities.add(new SimpleGrantedAuthority("ADMIN_PANEL"));
+            authorities.add(new SimpleGrantedAuthority("MANAGE_USERS"));
+            authorities.add(new SimpleGrantedAuthority("MANAGE_BOOKINGS"));
+            authorities.add(new SimpleGrantedAuthority("MANAGE_ROUTES"));
+            authorities.add(new SimpleGrantedAuthority("MANAGE_TRANSPORTS"));
+            authorities.add(new SimpleGrantedAuthority("MANAGE_SCHEDULES"));
+        }
+
+        // ENUM PERMISSION SYSTEM
+        if (user.getAdminPanelPermission() == User.PermissionLevel.ALLOW
+                || user.getAdminPanelPermission() == User.PermissionLevel.VIEW_ONLY) {
             authorities.add(new SimpleGrantedAuthority("ADMIN_PANEL"));
         }
-        if (user.isCanManageUsers()) {
+
+        if (user.getUsersPermission() == User.PermissionLevel.ALLOW
+                || user.getUsersPermission() == User.PermissionLevel.VIEW_ONLY) {
             authorities.add(new SimpleGrantedAuthority("MANAGE_USERS"));
         }
-        if (user.isCanManageBookings()) {
+
+        if (user.getBookingsPermission() == User.PermissionLevel.ALLOW
+                || user.getBookingsPermission() == User.PermissionLevel.VIEW_ONLY) {
             authorities.add(new SimpleGrantedAuthority("MANAGE_BOOKINGS"));
         }
-        if (user.isCanManageRoutes()) {
+
+        if (user.getRoutesPermission() == User.PermissionLevel.ALLOW
+                || user.getRoutesPermission() == User.PermissionLevel.VIEW_ONLY) {
             authorities.add(new SimpleGrantedAuthority("MANAGE_ROUTES"));
         }
-        if (user.isCanManageTransports()) {
+
+        if (user.getTransportsPermission() == User.PermissionLevel.ALLOW
+                || user.getTransportsPermission() == User.PermissionLevel.VIEW_ONLY) {
             authorities.add(new SimpleGrantedAuthority("MANAGE_TRANSPORTS"));
         }
-        if (user.isCanManageSchedules()) {
+
+        if (user.getSchedulesPermission() == User.PermissionLevel.ALLOW
+                || user.getSchedulesPermission() == User.PermissionLevel.VIEW_ONLY) {
             authorities.add(new SimpleGrantedAuthority("MANAGE_SCHEDULES"));
         }
 
         return new org.springframework.security.core.userdetails.User(
-                user.getUsername(),
+                usernameOrEmail,
                 user.getPassword(),
                 user.isEnabled(),
                 true,

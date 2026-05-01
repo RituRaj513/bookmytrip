@@ -11,22 +11,23 @@
     <div class="main">
         <div class="topbar">
             <div class="page-title">Routes</div>
-            <a class="btn btn-primary" th:href="@{/admin/routes/new}">+ Add Route</a>
+
+            <a class="btn btn-primary"
+               th:if="${canPerform}"
+               th:href="@{/admin/routes/new}">
+                + Add Route
+            </a>
         </div>
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
 
-        <!-- SEARCH + FILTER -->
         <div class="card" style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap;">
-
-            <!-- SEARCH -->
             <input type="text"
                    id="routeSearchInput"
                    placeholder="Search route..."
                    onkeyup="searchRoutes()"
                    style="flex:1;">
 
-            <!-- ROUTE FILTER -->
             <select id="routeFilter" onchange="filterByRoute()">
                 <option value="">All Routes</option>
                 <option th:each="route : ${routes}"
@@ -35,13 +36,11 @@
                 </option>
             </select>
 
-            <!-- SORT -->
             <select onchange="sortRoutes(this.value)">
                 <option value="">Sort</option>
                 <option value="LOW">Distance Low → High</option>
                 <option value="HIGH">Distance High → Low</option>
             </select>
-
         </div>
 
         <div class="table-wrap">
@@ -57,7 +56,6 @@
                 </thead>
 
                 <tbody id="routeTableBody">
-
                 <tr th:if="${#lists.isEmpty(routes)}">
                     <td colspan="5" class="empty-state">No routes available.</td>
                 </tr>
@@ -79,7 +77,7 @@
                         th:text="${route.distanceKm != null ? route.distanceKm + ' KM' : '0'}"></td>
 
                     <td>
-                        <div class="floating-actions">
+                        <div class="floating-actions" th:if="${canPerform}">
                             <a class="btn btn-warning"
                                th:href="@{'/admin/routes/edit/' + ${route.id}}">
                                 ✏ Edit
@@ -91,13 +89,16 @@
                                 🗑 Delete
                             </a>
                         </div>
+
+                        <span th:if="${!canPerform}" class="badge today">
+                            View Only
+                        </span>
                     </td>
                 </tr>
 
                 <tr id="noRoutesFound" style="display:none;">
                     <td colspan="5" class="empty-state">No matching routes found.</td>
                 </tr>
-
                 </tbody>
             </table>
         </div>
@@ -105,8 +106,6 @@
 </div>
 
 <script>
-
-
     function searchRoutes() {
         const input = document.getElementById("routeSearchInput").value.toLowerCase();
         const rows = document.querySelectorAll(".route-row");
@@ -128,7 +127,6 @@
         noRoutesFound.style.display = visibleCount === 0 ? "" : "none";
     }
 
-    // 🎯 ROUTE FILTER
     function filterByRoute() {
         const selected = document.getElementById("routeFilter").value.toLowerCase();
         const rows = document.querySelectorAll(".route-row");
@@ -138,7 +136,6 @@
             row.style.display = selected === "" || text.includes(selected) ? "" : "none";
         });
     }
-
 
     function sortRoutes(type) {
         const tbody = document.getElementById("routeTableBody");
@@ -153,7 +150,6 @@
 
         rows.forEach(row => tbody.appendChild(row));
     }
-
 </script>
 
 </body>

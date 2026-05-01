@@ -104,7 +104,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public User saveUser(User user) {
+
         if (user.getId() != null) {
+
             User existingUser = userRepository.findById(user.getId())
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -114,21 +116,27 @@ public class AdminServiceImpl implements AdminService {
             existingUser.setEmail(user.getEmail());
             existingUser.setRole(user.getRole());
             existingUser.setEnabled(user.isEnabled());
-            existingUser.setCanAccessAdminPanel(user.isCanAccessAdminPanel());
-            existingUser.setCanManageUsers(user.isCanManageUsers());
-            existingUser.setCanManageBookings(user.isCanManageBookings());
-            existingUser.setCanManageRoutes(user.isCanManageRoutes());
-            existingUser.setCanManageTransports(user.isCanManageTransports());
-            existingUser.setCanManageSchedules(user.isCanManageSchedules());
 
-            // password only update if new password provided
-            if (user.getPassword() != null && !user.getPassword().trim().isEmpty()) {
+            // ✅ IMPORTANT: permission ko overwrite mat karo blindly
+            existingUser.setAdminPanelPermission(user.getAdminPanelPermission());
+            existingUser.setUsersPermission(user.getUsersPermission());
+            existingUser.setBookingsPermission(user.getBookingsPermission());
+            existingUser.setRoutesPermission(user.getRoutesPermission());
+            existingUser.setTransportsPermission(user.getTransportsPermission());
+            existingUser.setSchedulesPermission(user.getSchedulesPermission());
+
+            // ✅ password only if changed
+            if (user.getPassword() != null && !user.getPassword().isEmpty()) {
                 existingUser.setPassword(passwordEncoder.encode(user.getPassword()));
             }
 
             return userRepository.save(existingUser);
+
         } else {
+
+            // new user
             user.setPassword(passwordEncoder.encode(user.getPassword()));
+
             return userRepository.save(user);
         }
     }

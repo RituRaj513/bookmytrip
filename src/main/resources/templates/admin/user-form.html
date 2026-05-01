@@ -56,46 +56,75 @@
                     </select>
                 </div>
 
-                <hr style="margin:20px 0;">
+                <hr style="margin:25px 0;">
+
+                <!-- ================= PERMISSIONS ================= -->
 
                 <div class="form-group">
-                    <label>Admin Page Permissions</label>
+                    <label style="font-size:18px;font-weight:700;">Admin Page Permissions</label>
 
-                    <label style="display:block;margin-top:10px;">
-                        <input type="checkbox" th:field="*{canAccessAdminPanel}">
-                        Allow Admin Dashboard Access
-                    </label>
+                    <div style="margin-top:15px;">
+                        <label>Dashboard Access</label>
+                        <select th:field="*{adminPanelPermission}">
+                            <option value="NO_ACCESS">Blocked ❌</option>
+                            <option value="VIEW_ONLY">View Only 👁</option>
+                            <option value="ALLOW">Full Access ✅</option>
+                        </select>
+                    </div>
 
-                    <label style="display:block;margin-top:10px;">
-                        <input type="checkbox" th:field="*{canManageUsers}">
-                        Allow Users Management
-                    </label>
+                    <div style="margin-top:15px;">
+                        <label>Users Control</label>
+                        <select th:field="*{usersPermission}">
+                            <option value="NO_ACCESS">Blocked ❌</option>
+                            <option value="VIEW_ONLY">View Only 👁</option>
+                            <option value="ALLOW">Full Access ✅</option>
+                        </select>
+                    </div>
 
-                    <label style="display:block;margin-top:10px;">
-                        <input type="checkbox" th:field="*{canManageBookings}">
-                        Allow Bookings Management
-                    </label>
+                    <div style="margin-top:15px;">
+                        <label>Bookings Control</label>
+                        <select th:field="*{bookingsPermission}">
+                            <option value="NO_ACCESS">Blocked ❌</option>
+                            <option value="VIEW_ONLY">View Only 👁</option>
+                            <option value="ALLOW">Full Access ✅</option>
+                        </select>
+                    </div>
 
-                    <label style="display:block;margin-top:10px;">
-                        <input type="checkbox" th:field="*{canManageRoutes}">
-                        Allow Routes Management
-                    </label>
+                    <div style="margin-top:15px;">
+                        <label>Routes Control</label>
+                        <select th:field="*{routesPermission}">
+                            <option value="NO_ACCESS">Blocked ❌</option>
+                            <option value="VIEW_ONLY">View Only 👁</option>
+                            <option value="ALLOW">Full Access ✅</option>
+                        </select>
+                    </div>
 
-                    <label style="display:block;margin-top:10px;">
-                        <input type="checkbox" th:field="*{canManageTransports}">
-                        Allow Transports Management
-                    </label>
+                    <div style="margin-top:15px;">
+                        <label>Transport Control</label>
+                        <select th:field="*{transportsPermission}">
+                            <option value="NO_ACCESS">Blocked ❌</option>
+                            <option value="VIEW_ONLY">View Only 👁</option>
+                            <option value="ALLOW">Full Access ✅</option>
+                        </select>
+                    </div>
 
-                    <label style="display:block;margin-top:10px;">
-                        <input type="checkbox" th:field="*{canManageSchedules}">
-                        Allow Schedules Management
-                    </label>
+                    <div style="margin-top:15px;">
+                        <label>Schedule Control</label>
+                        <select th:field="*{schedulesPermission}">
+                            <option value="NO_ACCESS">Blocked ❌</option>
+                            <option value="VIEW_ONLY">View Only 👁</option>
+                            <option value="ALLOW">Full Access ✅</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="actions" style="margin-top:16px;">
+                <!-- ================= ACTIONS ================= -->
+
+                <div class="actions" style="margin-top:20px;">
                     <button type="submit" class="btn btn-success">Update User</button>
                     <a class="btn btn-danger" th:href="@{/admin/users}">Cancel</a>
                 </div>
+
             </form>
         </div>
     </div>

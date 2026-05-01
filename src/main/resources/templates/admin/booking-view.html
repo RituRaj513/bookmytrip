@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Booking Details</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<div class="layout">
+    <div th:replace="admin/fragments :: sidebar"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Booking Details</div>
+        </div>
+
+        <div class="card">
+            <p><b>ID:</b> <span th:text="${booking.id}"></span></p>
+
+            <p><b>User:</b>
+                <span th:text="${booking.user != null ? booking.user.username : 'N/A'}"></span>
+            </p>
+
+            <p><b>Route:</b>
+                <span th:text="${booking.schedule != null && booking.schedule.route != null ? booking.schedule.route.source + ' - ' + booking.schedule.route.destination : 'N/A'}"></span>
+            </p>
+
+            <p><b>Date:</b>
+                <span th:text="${booking.schedule != null ? booking.schedule.journeyDate : 'N/A'}"></span>
+            </p>
+
+            <p><b>Status:</b>
+                <span th:text="${booking.status}"></span>
+            </p>
+
+            <p><b>Amount:</b>
+                ₹ <span th:text="${booking.amount}"></span>
+            </p>
+        </div>
+
+        <a class="btn btn-primary" th:href="@{/admin/bookings}">← Back</a>
+    </div>
+</div>
+
+</body>
+</html>

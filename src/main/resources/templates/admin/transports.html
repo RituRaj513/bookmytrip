@@ -13,12 +13,16 @@
     <div class="main">
         <div class="topbar">
             <div class="page-title">Manage Transports</div>
-            <a class="btn btn-primary" th:href="@{/admin/transports/new}">+ Add Transport</a>
+
+            <a class="btn btn-primary"
+               th:if="${canPerform}"
+               th:href="@{/admin/transports/new}">
+                + Add Transport
+            </a>
         </div>
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
 
-        <!-- SEARCH BOX -->
         <div class="card" style="margin-bottom:20px;">
             <input type="text"
                    id="transportSearchInput"
@@ -26,7 +30,6 @@
                    onkeyup="searchTransports()">
         </div>
 
-        <!-- FILTER TABS -->
         <div class="filter-tabs">
             <a class="tab-btn"
                th:classappend="${selectedType == null} ? ' active'"
@@ -90,16 +93,21 @@
                     </td>
 
                     <td>
-                        <div class="floating-actions">
+                        <div class="floating-actions" th:if="${canPerform}">
                             <a class="btn btn-warning" th:href="@{'/admin/transports/edit/' + ${transport.id}}">
                                 ✏ Edit
                             </a>
+
                             <a class="btn btn-danger"
                                th:href="@{'/admin/transports/delete/' + ${transport.id}}"
                                onclick="return confirm('Are you sure you want to delete this transport?')">
                                 🗑 Delete
                             </a>
                         </div>
+
+                        <span th:if="${!canPerform}" class="badge today">
+                            View Only
+                        </span>
                     </td>
                 </tr>
 

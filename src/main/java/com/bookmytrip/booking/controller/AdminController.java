@@ -24,268 +24,350 @@ public class AdminController {
 
     private final AdminService adminService;
 
+    // ================= PERMISSION METHODS =================
+
+    private User getUser(Principal principal) {
+        return adminService.getCurrentLoggedInUser(principal.getName());
+    }
+
+    private boolean canView(User.PermissionLevel permission) {
+        return permission == User.PermissionLevel.VIEW_ONLY
+                || permission == User.PermissionLevel.ALLOW;
+    }
+
+    private boolean canPerform(User.PermissionLevel permission) {
+        return permission == User.PermissionLevel.ALLOW;
+    }
+
+    // ================= DASHBOARD =================
+
     @GetMapping("/dashboard")
-    public String dashboard(Model model) {
+    public String dashboard(Model model, Principal principal, RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        if (!canView(user.getAdminPanelPermission())) {
+            ra.addFlashAttribute("error", "No access to admin panel");
+            return "redirect:/user/dashboard";
+        }
+
         model.addAttribute("totalUsers", adminService.getTotalUsers());
         model.addAttribute("totalBookings", adminService.getTotalBookings());
         model.addAttribute("totalRoutes", adminService.getTotalRoutes());
         model.addAttribute("totalSchedules", adminService.getTotalSchedules());
         model.addAttribute("recentBookings", adminService.getRecentBookings());
+
         return "admin/dashboard";
     }
 
+    // ================= USERS =================
+
     @GetMapping("/users")
-    public String users(Model model) {
+    public String users(Model model, Principal principal, RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        if (!canView(user.getUsersPermission())) {
+            ra.addFlashAttribute("error", "No permission for Users");
+            return "redirect:/admin/dashboard";
+        }
+
         model.addAttribute("users", adminService.getAllUsers());
+        model.addAttribute("canPerform", canPerform(user.getUsersPermission()));
+
         return "admin/users";
     }
 
     @GetMapping("/users/{id}")
-    public String userDetails(@PathVariable Long id, Model model) {
+    public String userDetails(@PathVariable Long id, Model model,
+                              Principal principal, RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        if (!canView(user.getUsersPermission())) {
+            return "redirect:/admin/dashboard";
+        }
+
         model.addAttribute("user", adminService.getUserById(id));
         model.addAttribute("bookings", adminService.getBookingsByUser(id));
+
         return "admin/user-details";
     }
 
     @GetMapping("/users/edit/{id}")
-    public String editUserForm(@PathVariable Long id, Model model) {
-        model.addAttribute("user", adminService.getUserById(id));
+    public String editUserForm(@PathVariable Long id,
+                               Model model,
+                               Principal principal,
+                               RedirectAttributes ra) {
+
+        User currentUser = getUser(principal);
+
+        // permission check
+        if (!canPerform(currentUser.getUsersPermission())) {
+            ra.addFlashAttribute("error", "Only view permission");
+            return "redirect:/admin/users";
+        }
+
+        User targetUser = adminService.getUserById(id);
+
+        // ❌ USER cannot edit ADMIN
+        if (!"ADMIN".equalsIgnoreCase(currentUser.getRole())
+                && "ADMIN".equalsIgnoreCase(targetUser.getRole())) {
+
+            ra.addFlashAttribute("error", "You cannot edit admin users.");
+            return "redirect:/admin/users";
+        }
+
+        model.addAttribute("user", targetUser);
         return "admin/user-form";
     }
+
     @GetMapping("/users/new")
-    public String newUserForm(Model model) {
+    public String newUserForm(Model model, Principal principal, RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        if (!canPerform(user.getUsersPermission())) {
+            ra.addFlashAttribute("error", "Only view permission");
+            return "redirect:/admin/users";
+        }
+
         model.addAttribute("user", new User());
         return "admin/user-form";
     }
 
     @PostMapping("/users/update")
-    public String updateUser(@ModelAttribute User user, RedirectAttributes ra) {
+    public String updateUser(@ModelAttribute User user,
+                             Principal principal,
+                             RedirectAttributes ra) {
+
+        User currentUser = getUser(principal);
+
+        // permission check
+        if (!canPerform(currentUser.getUsersPermission())) {
+            ra.addFlashAttribute("error", "Only view permission");
+            return "redirect:/admin/users";
+        }
+
         try {
+            if (user.getId() != null) {
+
+                User targetUser = adminService.getUserById(user.getId());
+
+                // ❌ USER cannot update ADMIN
+                if (!"ADMIN".equalsIgnoreCase(currentUser.getRole())
+                        && "ADMIN".equalsIgnoreCase(targetUser.getRole())) {
+
+                    ra.addFlashAttribute("error", "You cannot update admin users.");
+                    return "redirect:/admin/users";
+                }
+            }
+
             adminService.saveUser(user);
             ra.addFlashAttribute("success", "User updated successfully.");
+
         } catch (Exception e) {
             ra.addFlashAttribute("error", "User update failed: " + e.getMessage());
         }
+
         return "redirect:/admin/users";
     }
 
     @GetMapping("/users/delete/{id}")
-    public String deleteUser(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
-        try {
-            User user = adminService.getUserById(id);
+    public String deleteUser(@PathVariable Long id,
+                             Principal principal,
+                             RedirectAttributes ra) {
 
-            if (user.getEmail() != null && user.getEmail().equals(principal.getName())) {
-                ra.addFlashAttribute("error", "You cannot delete your own account while logged in.");
+        User currentUser = getUser(principal);
+
+        // permission check
+        if (!canPerform(currentUser.getUsersPermission())) {
+            ra.addFlashAttribute("error", "Only view permission");
+            return "redirect:/admin/users";
+        }
+
+        try {
+            User targetUser = adminService.getUserById(id);
+
+            // ❌ USER cannot delete ADMIN
+            if (!"ADMIN".equalsIgnoreCase(currentUser.getRole())
+                    && "ADMIN".equalsIgnoreCase(targetUser.getRole())) {
+
+                ra.addFlashAttribute("error", "You cannot delete admin users.");
+                return "redirect:/admin/users";
+            }
+
+            // ❌ self delete block
+            if (targetUser.getEmail() != null
+                    && targetUser.getEmail().equals(principal.getName())) {
+
+                ra.addFlashAttribute("error", "You cannot delete your own account.");
                 return "redirect:/admin/users";
             }
 
             adminService.deleteUser(id);
             ra.addFlashAttribute("success", "User deleted successfully.");
-        } catch (RuntimeException e) {
-            ra.addFlashAttribute("error", e.getMessage());
+
         } catch (Exception e) {
             ra.addFlashAttribute("error", "Unable to delete user.");
         }
+
         return "redirect:/admin/users";
     }
+    // ================= BOOKINGS =================
 
     @GetMapping("/bookings")
-    public String bookings(Model model) {
+    public String bookings(Model model, Principal principal) {
+
+        User user = getUser(principal);
+
+        if (!canView(user.getBookingsPermission())) {
+            return "redirect:/admin/dashboard";
+        }
+
         List<Booking> bookings = adminService.getAllBookings();
 
-        LocalDate today = LocalDate.now();
-        LocalDate yesterday = today.minusDays(1);
-
-        long confirmedCount = bookings.stream()
-                .filter(b -> b.getStatus() != null && b.getStatus().equalsIgnoreCase("CONFIRMED"))
-                .count();
-
-        long cancelledCount = bookings.stream()
-                .filter(b -> b.getStatus() != null && b.getStatus().equalsIgnoreCase("CANCELLED"))
-                .count();
-
-        long todayBookings = bookings.stream()
-                .filter(b -> b.getBookingDate() != null && b.getBookingDate().toLocalDate().isEqual(today))
-                .count();
-
-        long yesterdayBookings = bookings.stream()
-                .filter(b -> b.getBookingDate() != null && b.getBookingDate().toLocalDate().isEqual(yesterday))
-                .count();
-
         model.addAttribute("bookings", bookings);
-        model.addAttribute("totalBookings", bookings.size());
-        model.addAttribute("confirmedCount", confirmedCount);
-        model.addAttribute("cancelledCount", cancelledCount);
-        model.addAttribute("todayBookings", todayBookings);
-        model.addAttribute("yesterdayBookings", yesterdayBookings);
+        model.addAttribute("canPerform", canPerform(user.getBookingsPermission()));
 
         return "admin/bookings";
     }
-    @GetMapping("/bookings/{id}")
-    public String bookingDetails(@PathVariable Long id, Model model) {
-        model.addAttribute("booking", adminService.getBookingById(id));
-        return "admin/booking-details";
-    }
 
     @GetMapping("/bookings/delete/{id}")
-    public String deleteBooking(@PathVariable Long id, RedirectAttributes ra) {
+    public String deleteBooking(@PathVariable Long id, Principal principal) {
+
+        User user = getUser(principal);
+
+        if (!canPerform(user.getBookingsPermission())) {
+            return "redirect:/admin/bookings";
+        }
+
         adminService.deleteBooking(id);
-        ra.addFlashAttribute("success", "Booking deleted successfully.");
         return "redirect:/admin/bookings";
     }
+    // ================= BOOKING VIEW =================
+    @GetMapping("/bookings/{id}")
+    public String viewBooking(@PathVariable Long id,
+                              Model model,
+                              Principal principal,
+                              RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        // VIEW permission check
+        if (!canView(user.getBookingsPermission())) {
+            ra.addFlashAttribute("error", "No access to view booking");
+            return "redirect:/admin/bookings";
+        }
+
+        model.addAttribute("booking", adminService.getBookingById(id));
+
+        return "admin/booking-view";
+    }
+    // ================= ROUTES =================
 
     @GetMapping("/routes")
-    public String routes(Model model) {
+    public String routes(Model model, Principal principal) {
+
+        User user = getUser(principal);
+
+        if (!canView(user.getRoutesPermission())) {
+            return "redirect:/admin/dashboard";
+        }
+
         model.addAttribute("routes", adminService.getAllRoutes());
+        model.addAttribute("canPerform", canPerform(user.getRoutesPermission()));
+
         return "admin/routes";
     }
 
+    // ================= ROUTE CREATE =================
     @GetMapping("/routes/new")
-    public String newRouteForm(Model model) {
+    public String newRouteForm(Model model, Principal principal, RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        if (!canPerform(user.getRoutesPermission())) {
+            ra.addFlashAttribute("error", "Only view permission");
+            return "redirect:/admin/routes";
+        }
+
         model.addAttribute("route", new Route());
         return "admin/route-form";
     }
 
-    @PostMapping("/routes/save")
-    public String saveRoute(@ModelAttribute Route route, RedirectAttributes ra) {
-        adminService.saveRoute(route);
-        ra.addFlashAttribute("success", "Route saved successfully.");
-        return "redirect:/admin/routes";
-    }
-
+    // ================= ROUTE EDIT =================
     @GetMapping("/routes/edit/{id}")
-    public String editRouteForm(@PathVariable Long id, Model model) {
+    public String editRouteForm(@PathVariable Long id,
+                                Model model,
+                                Principal principal,
+                                RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        if (!canPerform(user.getRoutesPermission())) {
+            ra.addFlashAttribute("error", "Only view permission");
+            return "redirect:/admin/routes";
+        }
+
         model.addAttribute("route", adminService.getRouteById(id));
         return "admin/route-form";
     }
 
-    @GetMapping("/routes/delete/{id}")
-    public String deleteRoute(@PathVariable Long id, RedirectAttributes ra) {
-        try {
-            adminService.deleteRoute(id);
-            ra.addFlashAttribute("success", "Route deleted successfully.");
-        } catch (RuntimeException e) {
-            ra.addFlashAttribute("error", e.getMessage());
-        } catch (Exception e) {
-            ra.addFlashAttribute("error", "Unable to delete route.");
+    // ================= SAVE ROUTE =================
+    @PostMapping("/routes/save")
+    public String saveRoute(@ModelAttribute Route route,
+                            Principal principal,
+                            RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        if (!canPerform(user.getRoutesPermission())) {
+            ra.addFlashAttribute("error", "Only view permission");
+            return "redirect:/admin/routes";
         }
+
+        adminService.saveRoute(route);
+        ra.addFlashAttribute("success", "Route saved successfully");
+
         return "redirect:/admin/routes";
     }
 
-    @GetMapping("/transports")
-    public String transports(@RequestParam(required = false) String type, Model model) {
+    // ================= DELETE ROUTE =================
+    @GetMapping("/routes/delete/{id}")
+    public String deleteRoute(@PathVariable Long id,
+                              Principal principal,
+                              RedirectAttributes ra) {
 
-        List<Transport> transports;
+        User user = getUser(principal);
 
-        if (type != null && !type.isBlank()) {
-            transports = adminService.getAllTransports().stream()
-                    .filter(t -> t.getType() != null &&
-                            t.getType().name().equalsIgnoreCase(type))
-                    .toList();
-        } else {
-            transports = adminService.getAllTransports();
+        if (!canPerform(user.getRoutesPermission())) {
+            ra.addFlashAttribute("error", "Only view permission");
+            return "redirect:/admin/routes";
         }
 
-        model.addAttribute("transports", transports);
-        model.addAttribute("selectedType", type);
+        adminService.deleteRoute(id);
+        ra.addFlashAttribute("success", "Route deleted successfully");
+
+        return "redirect:/admin/routes";
+    }
+
+    // ================= TRANSPORTS =================
+
+    @GetMapping("/transports")
+    public String transports(Model model, Principal principal) {
+
+        User user = getUser(principal);
+
+        if (!canView(user.getTransportsPermission())) {
+            return "redirect:/admin/dashboard";
+        }
+
+        model.addAttribute("transports", adminService.getAllTransports());
+        model.addAttribute("canPerform", canPerform(user.getTransportsPermission()));
 
         return "admin/transports";
     }
-
-    @GetMapping("/transports/new")
-    public String newTransportForm(Model model) {
-        model.addAttribute("transport", new Transport());
-        model.addAttribute("routes", adminService.getAllRoutes());
-        return "admin/transport-form";
-    }
-
-    @PostMapping("/transports/save")
-    public String saveTransport(@ModelAttribute Transport transport, RedirectAttributes ra) {
-        adminService.saveTransport(transport);
-        ra.addFlashAttribute("success", "Transport saved successfully.");
-        return "redirect:/admin/transports";
-    }
-
-    @GetMapping("/transports/edit/{id}")
-    public String editTransportForm(@PathVariable Long id, Model model) {
-        model.addAttribute("transport", adminService.getTransportById(id));
-        model.addAttribute("routes", adminService.getAllRoutes());
-        return "admin/transport-form";
-    }
-
-    @GetMapping("/transports/delete/{id}")
-    public String deleteTransport(@PathVariable Long id, RedirectAttributes ra) {
-        adminService.deleteTransport(id);
-        ra.addFlashAttribute("success", "Transport deleted successfully.");
-        return "redirect:/admin/transports";
-    }
-
-    @GetMapping("/schedules")
-    public String schedules(@RequestParam(required = false) String type, Model model) {
-
-        List<Schedule> schedules;
-
-        if (type != null && !type.isBlank()) {
-            schedules = adminService.getAllSchedules().stream()
-                    .filter(s -> s.getTransport() != null &&
-                            s.getTransport().getType() != null &&
-                            s.getTransport().getType().name().equalsIgnoreCase(type))
-                    .sorted((a, b) -> a.getJourneyDate().compareTo(b.getJourneyDate()))
-                    .toList();
-        } else {
-            schedules = adminService.getAllSchedules().stream()
-                    .sorted((a, b) -> a.getJourneyDate().compareTo(b.getJourneyDate()))
-                    .toList();
-        }
-
-        model.addAttribute("schedules", schedules);
-        model.addAttribute("selectedType", type);
-
-        return "admin/schedules";
-    }
-
-    @GetMapping("/schedules/new")
-    public String newScheduleForm(Model model) {
-        model.addAttribute("schedule", new Schedule());
-        model.addAttribute("routes", adminService.getAllRoutes());
-        model.addAttribute("transports", adminService.getAllTransports());
-        return "admin/schedule-form";
-    }
-
-    @GetMapping("/schedules/edit/{id}")
-    public String editScheduleForm(@PathVariable Long id, Model model) {
-        model.addAttribute("schedule", adminService.getScheduleById(id));
-        model.addAttribute("routes", adminService.getAllRoutes());
-        model.addAttribute("transports", adminService.getAllTransports());
-        return "admin/schedule-form";
-    }
-
-    @PostMapping("/schedules/save")
-    public String saveSchedule(@ModelAttribute Schedule schedule, RedirectAttributes ra) {
-        adminService.saveSchedule(schedule);
-        ra.addFlashAttribute("success", "Schedule saved successfully.");
-        return "redirect:/admin/schedules";
-    }
-
-    @GetMapping("/schedules/delete/{id}")
-    public String deleteSchedule(@PathVariable Long id, RedirectAttributes ra) {
-        adminService.deleteSchedule(id);
-        ra.addFlashAttribute("success", "Schedule deleted successfully.");
-        return "redirect:/admin/schedules";
-    }
-
-    @GetMapping("/reports")
-    public String reports(Model model) {
-        model.addAttribute("totalUsers", adminService.getTotalUsers());
-        model.addAttribute("totalBookings", adminService.getTotalBookings());
-        model.addAttribute("totalRoutes", adminService.getTotalRoutes());
-        model.addAttribute("totalSchedules", adminService.getTotalSchedules());
-        model.addAttribute("totalRevenue", adminService.getTotalRevenue());
-        model.addAttribute("confirmedBookings", adminService.getConfirmedBookingsCount());
-        model.addAttribute("cancelledBookings", adminService.getCancelledBookingsCount());
-        return "admin/reports";
-    }
-
     @GetMapping("/post-login")
     public String postLogin(org.springframework.security.core.Authentication authentication) {
 
@@ -307,14 +389,20 @@ public class AdminController {
         return "redirect:/user/dashboard";
     }
 
+    // ================= SETTINGS =================
+
     @GetMapping("/settings")
-    public String settings(Model model, Principal principal) {
-        if (principal == null) {
-            return "redirect:/login";
+    public String settings(Model model, Principal principal, RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        if (!canView(user.getAdminPanelPermission())) {
+            ra.addFlashAttribute("error", "No access to settings");
+            return "redirect:/admin/dashboard";
         }
 
-        User user = adminService.getCurrentLoggedInUser(principal.getName());
         model.addAttribute("user", user);
+
         return "admin/settings";
     }
 
@@ -324,15 +412,21 @@ public class AdminController {
                                  @RequestParam String confirmPassword,
                                  Principal principal,
                                  RedirectAttributes ra) {
+
         try {
-            adminService.changeAdminPassword(principal.getName(), oldPassword, newPassword, confirmPassword);
+            adminService.changeAdminPassword(
+                    principal.getName(),
+                    oldPassword,
+                    newPassword,
+                    confirmPassword
+            );
             ra.addFlashAttribute("success", "Password changed successfully.");
         } catch (Exception e) {
             ra.addFlashAttribute("error", e.getMessage());
         }
+
         return "redirect:/admin/settings";
     }
-
 
     @PostMapping("/settings/profile")
     public String updateProfile(@RequestParam String firstName,
@@ -342,6 +436,7 @@ public class AdminController {
                                 @RequestParam(value = "profileImage", required = false) MultipartFile profileImage,
                                 Principal principal,
                                 RedirectAttributes ra) {
+
         try {
             adminService.updateAdminProfile(
                     principal.getName(),
@@ -355,6 +450,24 @@ public class AdminController {
         } catch (Exception e) {
             ra.addFlashAttribute("error", e.getMessage());
         }
+
         return "redirect:/admin/settings";
+    }
+
+    // ================= SCHEDULES =================
+
+    @GetMapping("/schedules")
+    public String schedules(Model model, Principal principal) {
+
+        User user = getUser(principal);
+
+        if (!canView(user.getSchedulesPermission())) {
+            return "redirect:/admin/dashboard";
+        }
+
+        model.addAttribute("schedules", adminService.getAllSchedules());
+        model.addAttribute("canPerform", canPerform(user.getSchedulesPermission()));
+
+        return "admin/schedules";
     }
 }

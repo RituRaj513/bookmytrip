@@ -12,7 +12,9 @@
         <div class="topbar">
             <div class="page-title">Users</div>
 
-            <a class="btn btn-primary" th:href="@{/register(admin=true)}">
+            <a class="btn btn-primary"
+               th:if="${canPerform}"
+               th:href="@{/register(admin=true)}">
                 + Add User/Admin
             </a>
         </div>
@@ -20,7 +22,6 @@
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
         <div th:if="${error}" class="alert-danger" th:text="${error}"></div>
 
-        <!-- SEARCH BOX -->
         <div class="card" style="margin-bottom:20px;">
             <input type="text"
                    id="userSearchInput"
@@ -52,30 +53,24 @@
 
                     <td>
                         <div style="display:flex;align-items:center;gap:10px;">
-
-                            <!-- Avatar Circle -->
                             <div style="
-            width:35px;
-            height:35px;
-            border-radius:50%;
-            background:linear-gradient(135deg,#3b82f6,#06b6d4);
-            color:white;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            font-weight:bold;
-        ">
+                                width:35px;
+                                height:35px;
+                                border-radius:50%;
+                                background:linear-gradient(135deg,#3b82f6,#06b6d4);
+                                color:white;
+                                display:flex;
+                                align-items:center;
+                                justify-content:center;
+                                font-weight:bold;">
                                 <span th:text="${user.firstName != null ? user.firstName.substring(0,1) : 'U'}"></span>
                             </div>
 
-                            <!-- Name -->
                             <span th:text="${(user.firstName != null ? user.firstName : '') + ' ' + (user.lastName != null ? user.lastName : '')}"></span>
-
                         </div>
                     </td>
 
                     <td th:text="${user.username != null ? user.username : 'N/A'}"></td>
-
                     <td th:text="${user.email != null ? user.email : 'N/A'}"></td>
 
                     <td>
@@ -98,15 +93,22 @@
                                 👁 View
                             </a>
 
-                            <a class="btn btn-warning" th:href="@{'/admin/users/edit/' + ${user.id}}">
+                            <a class="btn btn-warning"
+                               th:if="${canPerform}"
+                               th:href="@{'/admin/users/edit/' + ${user.id}}">
                                 ✏ Edit
                             </a>
 
                             <a class="btn btn-danger"
+                               th:if="${canPerform}"
                                th:href="@{'/admin/users/delete/' + ${user.id}}"
                                onclick="return confirm('Delete this user?')">
                                 🗑 Delete
                             </a>
+
+                            <span th:if="${!canPerform}" class="badge today">
+                                View Only
+                            </span>
                         </div>
                     </td>
                 </tr>

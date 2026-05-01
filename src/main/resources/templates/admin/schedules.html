@@ -11,12 +11,16 @@
     <div class="main">
         <div class="topbar">
             <div class="page-title">Schedules</div>
-            <a class="btn btn-primary" th:href="@{/admin/schedules/new}">+ Add Schedule</a>
+
+            <a class="btn btn-primary"
+               th:if="${canPerform}"
+               th:href="@{/admin/schedules/new}">
+                + Add Schedule
+            </a>
         </div>
 
         <div th:if="${success}" class="alert-success" th:text="${success}"></div>
 
-        <!-- SEARCH BOX -->
         <div class="card" style="margin-bottom:20px;">
             <input type="text"
                    id="scheduleSearchInput"
@@ -24,7 +28,6 @@
                    onkeyup="searchSchedules()">
         </div>
 
-        <!-- DATE FILTER -->
         <div class="filter-tabs">
             <button class="tab-btn" onclick="filterByDate('TODAY')">Today</button>
             <button class="tab-btn" onclick="filterByDate('TOMORROW')">Tomorrow</button>
@@ -32,7 +35,6 @@
             <button class="tab-btn" onclick="filterByDate('EXPIRED')">Expired</button>
         </div>
 
-        <!-- Transport Filter Tabs -->
         <div class="filter-tabs">
             <a class="tab-btn"
                th:classappend="${selectedType == null} ? ' active'"
@@ -104,7 +106,7 @@
                     <td th:text="${schedule.fare != null ? '₹ ' + schedule.fare : '₹ 0'}"></td>
 
                     <td>
-                        <div class="floating-actions">
+                        <div class="floating-actions" th:if="${canPerform}">
                             <a class="btn btn-warning" th:href="@{'/admin/schedules/edit/' + ${schedule.id}}">
                                 ✏ Edit
                             </a>
@@ -114,6 +116,10 @@
                                 🗑 Delete
                             </a>
                         </div>
+
+                        <span th:if="${!canPerform}" class="badge today">
+                            View Only
+                        </span>
                     </td>
                 </tr>
 
@@ -127,8 +133,6 @@
 </div>
 
 <script>
-
-    // SEARCH
     function searchSchedules() {
         const input = document.getElementById("scheduleSearchInput").value.toLowerCase();
         const rows = document.querySelectorAll(".schedule-row");
@@ -139,7 +143,6 @@
         });
     }
 
-    // DATE FILTER
     function filterByDate(type) {
         const today = new Date().toISOString().split("T")[0];
 
@@ -163,7 +166,6 @@
             row.style.display = show ? "" : "none";
         });
     }
-
 </script>
 
 </body>
