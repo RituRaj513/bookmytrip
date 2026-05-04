@@ -272,7 +272,7 @@ public class AdminController {
         return "redirect:/admin/bookings";
     }
     // ================= BOOKING VIEW =================
-    @GetMapping("/bookings/{id}")
+
     public String viewBooking(@PathVariable Long id,
                               Model model,
                               Principal principal,
