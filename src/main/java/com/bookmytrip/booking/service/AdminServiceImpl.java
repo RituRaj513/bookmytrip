@@ -117,7 +117,7 @@ public class AdminServiceImpl implements AdminService {
             existingUser.setRole(user.getRole());
             existingUser.setEnabled(user.isEnabled());
 
-            // ✅ IMPORTANT: permission ko overwrite mat karo blindly
+
             existingUser.setAdminPanelPermission(user.getAdminPanelPermission());
             existingUser.setUsersPermission(user.getUsersPermission());
             existingUser.setBookingsPermission(user.getBookingsPermission());
