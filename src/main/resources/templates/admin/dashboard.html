@@ -3,10 +3,13 @@
 <head>
     <title>Admin Dashboard</title>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
 <div class="layout">
     <div th:replace="admin/fragments :: sidebar"></div>
+
     <div class="main">
         <div class="topbar">
             <div class="page-title">Dashboard</div>
@@ -17,8 +20,63 @@
             <div class="card"><h3>Total Bookings</h3><h2 th:text="${totalBookings}">0</h2></div>
             <div class="card"><h3>Total Routes</h3><h2 th:text="${totalRoutes}">0</h2></div>
             <div class="card"><h3>Total Schedules</h3><h2 th:text="${totalSchedules}">0</h2></div>
+            <div class="card"><h3>Total Revenue</h3><h2 th:text="'₹' + ${totalRevenue}">₹0</h2></div>
+            <div class="card"><h3>Confirmed Bookings</h3><h2 th:text="${confirmedBookings}">0</h2></div>
+            <div class="card"><h3>Cancelled Bookings</h3><h2 th:text="${cancelledBookings}">0</h2></div>
+        </div>
+
+        <div class="card dashboard-chart-card">
+            <h3>Revenue Report</h3>
+            <div class="revenue-chart-box">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card dashboard-chart-card">
+            <h3>Booking Status</h3>
+            <div class="booking-chart-box">
+                <canvas id="bookingChart"></canvas>
+            </div>
         </div>
     </div>
 </div>
+
+<script th:inline="javascript">
+    const chartLabels = /*[[${chartLabels}]]*/ [];
+    const bookingData = /*[[${bookingData}]]*/ [];
+    const revenueData = /*[[${revenueData}]]*/ [];
+
+    new Chart(document.getElementById("revenueChart"), {
+        type: "bar",
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: "Revenue",
+                data: revenueData,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    new Chart(document.getElementById("bookingChart"), {
+        type: "doughnut",
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: "Bookings",
+                data: bookingData
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+</script>
+
 </body>
 </html>

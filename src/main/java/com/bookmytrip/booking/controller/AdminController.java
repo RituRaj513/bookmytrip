@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Arrays;
 
 @Controller
 @RequestMapping("/admin")
@@ -51,11 +52,50 @@ public class AdminController {
             return "redirect:/user/dashboard";
         }
 
+        List<Booking> bookings = adminService.getAllBookings();
+
+        long confirmedBookings = bookings.stream()
+                .filter(b -> "CONFIRMED".equalsIgnoreCase(b.getStatus()))
+                .count();
+
+        long cancelledBookings = bookings.stream()
+                .filter(b -> "CANCELLED".equalsIgnoreCase(b.getStatus()))
+                .count();
+
+        long otherBookings = bookings.size() - confirmedBookings - cancelledBookings;
+
+        double totalRevenue = bookings.stream()
+                .filter(b -> b.getAmount() != null)
+                .filter(b -> !"CANCELLED".equalsIgnoreCase(b.getStatus()))
+                .mapToDouble(Booking::getAmount)
+                .sum();
+
+        double confirmedRevenue = bookings.stream()
+                .filter(b -> b.getAmount() != null)
+                .filter(b -> "CONFIRMED".equalsIgnoreCase(b.getStatus()))
+                .mapToDouble(Booking::getAmount)
+                .sum();
+
+        double cancelledRevenue = bookings.stream()
+                .filter(b -> b.getAmount() != null)
+                .filter(b -> "CANCELLED".equalsIgnoreCase(b.getStatus()))
+                .mapToDouble(Booking::getAmount)
+                .sum();
+
         model.addAttribute("totalUsers", adminService.getTotalUsers());
-        model.addAttribute("totalBookings", adminService.getTotalBookings());
+        model.addAttribute("totalBookings", bookings.size());
         model.addAttribute("totalRoutes", adminService.getTotalRoutes());
         model.addAttribute("totalSchedules", adminService.getTotalSchedules());
+
+        model.addAttribute("totalRevenue", totalRevenue);
+        model.addAttribute("confirmedBookings", confirmedBookings);
+        model.addAttribute("cancelledBookings", cancelledBookings);
+
         model.addAttribute("recentBookings", adminService.getRecentBookings());
+
+        model.addAttribute("chartLabels", Arrays.asList("Confirmed", "Cancelled"));
+        model.addAttribute("bookingData", Arrays.asList(confirmedBookings, cancelledBookings));
+        model.addAttribute("revenueData", Arrays.asList(confirmedRevenue, cancelledRevenue));
 
         return "admin/dashboard";
     }
@@ -272,7 +312,7 @@ public class AdminController {
         return "redirect:/admin/bookings";
     }
     // ================= BOOKING VIEW =================
-
+    @GetMapping("/bookings/{id}")
     public String viewBooking(@PathVariable Long id,
                               Model model,
                               Principal principal,
