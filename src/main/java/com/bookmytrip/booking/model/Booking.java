@@ -47,6 +47,7 @@ public class Booking {
     private Double amount;
 
     private String status;
+    private String liveStatus;
 
     private String paymentMode;
     private String paymentStatus;
@@ -63,6 +64,9 @@ public class Booking {
         }
         if (status == null || status.isBlank()) {
             status = "CONFIRMED";
+        }
+        if (liveStatus == null || liveStatus.isBlank()) {
+            liveStatus = "ON_TIME";
         }
     }
 }

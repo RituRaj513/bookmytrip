@@ -365,6 +365,47 @@ public class AdminController {
 
         return "admin/booking-view";
     }
+
+    // ================= CANCEL BOOKING =================
+    @GetMapping("/bookings/cancel/{id}")
+    public String cancelBooking(@PathVariable Long id,
+                                Principal principal,
+                                RedirectAttributes ra) {
+
+        User user = getUser(principal);
+
+        if (!canPerform(user.getBookingsPermission())) {
+            ra.addFlashAttribute("error", "No permission to cancel booking");
+            return "redirect:/admin/bookings";
+        }
+
+        try {
+
+            Booking booking = adminService.getBookingById(id);
+
+            booking.setStatus("CANCELLED");
+
+            // Refund logic
+            if (booking.getAmount() != null) {
+                double refund = booking.getAmount() * 0.80; // 80% refund
+                booking.setRefundAmount(refund);
+            }
+
+            booking.setPaymentStatus("REFUNDED");
+
+            adminService.saveBooking(booking);
+
+            ra.addFlashAttribute("success",
+                    "Booking cancelled and refund processed.");
+
+        } catch (Exception e) {
+
+            ra.addFlashAttribute("error",
+                    "Cancellation failed : " + e.getMessage());
+        }
+
+        return "redirect:/admin/bookings";
+    }
     // ================= ROUTES =================
 
     @GetMapping("/routes")

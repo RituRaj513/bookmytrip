@@ -61,14 +61,20 @@
                     <th>Passenger</th>
                     <th>Seat</th>
                     <th>Status</th>
+                    <th>Payment</th>
+                    <th>Mode</th>
                     <th>Amount</th>
+                    <th>Refund</th>
+                    <th>Boarding</th>
+                    <th>Countdown</th>
+                    <th>Live</th>
                     <th>Action</th>
                 </tr>
                 </thead>
 
                 <tbody>
                 <tr th:if="${#lists.isEmpty(bookings)}">
-                    <td colspan="8" class="empty-state">No bookings found.</td>
+                    <td colspan="14" class="empty-state">No bookings found.</td>
                 </tr>
 
                 <tr th:each="booking, iter : ${bookings}"
@@ -97,8 +103,77 @@
                               class="badge badge-warning"
                               th:text="${booking.status}">PENDING</span>
                     </td>
+                    <td>
+    <span class="badge badge-success"
+          th:if="${booking.paymentStatus == 'SUCCESS'}"
+          th:text="${booking.paymentStatus}">SUCCESS</span>
 
-                    <td th:text="'₹ ' + ${booking.amount}"></td>
+                        <span class="badge badge-warning"
+                              th:if="${booking.paymentStatus == 'PENDING'}"
+                              th:text="${booking.paymentStatus}">PENDING</span>
+
+                        <span class="badge badge-danger"
+                              th:if="${booking.paymentStatus == 'FAILED'}"
+                              th:text="${booking.paymentStatus}">FAILED</span>
+
+                        <span th:if="${booking.paymentStatus == null}"
+                              class="badge badge-warning">N/A</span>
+                    </td>
+
+                    <td th:text="${booking.paymentMode != null ? booking.paymentMode : 'N/A'}">UPI</td>
+
+                    <td th:text="'₹ ' + ${booking.amount != null ? booking.amount : 0}"></td>
+                    <td th:text="'₹ ' + ${booking.refundAmount != null ? booking.refundAmount : 0}"></td>
+
+                    <td th:text="${booking.schedule != null && booking.schedule.departureTime != null ? booking.schedule.departureTime : 'N/A'}"></td>
+
+                    <td>
+
+    <span th:if="${booking.status == 'CANCELLED'}"
+          class="badge badge-danger">
+        Cancelled
+    </span>
+
+                        <span class="countdown-timer"
+                              th:if="${booking.status != 'CANCELLED'
+                  && booking.schedule != null
+                  && booking.schedule.journeyDate != null
+                  && booking.schedule.departureTime != null}"
+                              th:attr="data-journey-date=${booking.schedule.journeyDate},
+                   data-journey-time=${booking.schedule.departureTime}">
+        Loading...
+    </span>
+
+                        <span th:if="${booking.status != 'CANCELLED'
+                  && (booking.schedule == null
+                  || booking.schedule.journeyDate == null
+                  || booking.schedule.departureTime == null)}">
+        N/A
+    </span>
+
+                    </td>
+
+                    <td>
+
+    <span class="badge badge-danger"
+          th:if="${booking.status == 'CANCELLED'}">
+        Cancelled
+    </span>
+
+                        <span class="badge badge-success"
+                              th:if="${booking.status != 'CANCELLED'
+                  && (booking.liveStatus == 'ON_TIME'
+                  || booking.liveStatus == null)}">
+        On Time
+    </span>
+
+                        <span class="badge badge-warning"
+                              th:if="${booking.status != 'CANCELLED'
+                  && booking.liveStatus == 'DELAYED'}">
+        Delayed
+    </span>
+
+                    </td>
 
                     <td>
                         <div class="floating-actions">
@@ -111,7 +186,7 @@
                 </tr>
 
                 <tr id="noFilteredBookings" style="display:none;">
-                    <td colspan="8" class="empty-state">No bookings found.</td>
+                    <td colspan="14" class="empty-state">No bookings found.</td>
                 </tr>
                 </tbody>
             </table>
@@ -170,6 +245,62 @@
 
         noDataRow.style.display = visibleCount === 0 ? "" : "none";
     }
+    // COUNTDOWN TIMER
+    function updateCountdowns() {
+        document.querySelectorAll(".countdown-timer").forEach(el => {
+
+            const date = el.dataset.journeyDate;
+            const time = el.dataset.journeyTime;
+
+            if (!date || !time) {
+                el.innerText = "N/A";
+                return;
+            }
+
+            const fullTime = time.length === 5 ? time + ":00" : time;
+            const journey = new Date(date + "T" + fullTime);
+            const now = new Date();
+
+            if (isNaN(journey.getTime())) {
+                el.innerText = "Invalid Journey Date";
+                return;
+            }
+
+            const diff = journey.getTime() - now.getTime();
+
+            // Future trip
+            if (diff > 0) {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diff / (1000 * 60)) % 60);
+
+                if (days > 365) {
+                    el.innerText = "Invalid Journey Date";
+                } else if (days > 0) {
+                    el.innerText = "Starts in " + days + " Days " + hours + " Hours";
+                } else if (hours > 0) {
+                    el.innerText = "Starts in " + hours + " Hours " + minutes + " Min";
+                } else {
+                    el.innerText = "Starts in " + minutes + " Min";
+                }
+
+                return;
+            }
+
+            // Past trip
+            const completedDiff = now.getTime() - journey.getTime();
+            const completedHours = Math.floor(completedDiff / (1000 * 60 * 60));
+
+            if (completedHours >= 6) {
+                el.innerText = "Completed on " + date + " at " + time;
+            } else {
+                el.innerText = "Trip Started";
+            }
+        });
+    }
+
+    updateCountdowns();
+    setInterval(updateCountdowns, 60000);
 </script>
 </body>
 </html>

@@ -169,9 +169,15 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public Booking saveBooking(Booking booking) {
+        return bookingRepository.save(booking);
+    }
+
+    @Override
     public void deleteBooking(Long id) {
         bookingRepository.deleteById(id);
     }
+
 
     @Override
     public List<Booking> getBookingsByUser(Long userId) {

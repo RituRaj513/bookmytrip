@@ -32,6 +32,7 @@ public interface AdminService {
     // ================= BOOKINGS =================
     List<Booking> getAllBookings();
     Booking getBookingById(Long id);
+    Booking saveBooking(Booking booking);
     void deleteBooking(Long id);
     List<Booking> getBookingsByUser(Long userId);
     List<Booking> getRecentBookings();
