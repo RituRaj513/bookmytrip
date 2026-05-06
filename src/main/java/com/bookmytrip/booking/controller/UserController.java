@@ -55,6 +55,7 @@ public class UserController {
         return "user/dashboard";
     }
 
+
     @GetMapping("/profile")
     public String profile(Authentication authentication, HttpSession session, Model model) {
         if (!loadUser(authentication, session, model)) return "redirect:/login";

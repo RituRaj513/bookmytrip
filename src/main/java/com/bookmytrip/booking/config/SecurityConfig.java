@@ -34,7 +34,7 @@ public class SecurityConfig {
                         // USER PANEL
                         .requestMatchers("/user/**")
                         .hasAnyAuthority("USER", "ADMIN")
-
+                        .requestMatchers("/admin/dashboard/api").permitAll()
                         .requestMatchers("/admin", "/admin/", "/admin/dashboard")
                         .hasAnyAuthority("ADMIN", "ADMIN_PANEL")
                         // USERS PAGE

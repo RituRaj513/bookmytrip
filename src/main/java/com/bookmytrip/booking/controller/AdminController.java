@@ -17,6 +17,7 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Arrays;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/admin")
@@ -98,6 +99,40 @@ public class AdminController {
         model.addAttribute("revenueData", Arrays.asList(confirmedRevenue, cancelledRevenue));
 
         return "admin/dashboard";
+    }
+
+
+    // ================= DASHBOARD API =================
+    @GetMapping("/dashboard/api")
+    @ResponseBody
+    public java.util.Map<String, Object> dashboardApi() {
+
+        List<Booking> bookings = adminService.getAllBookings();
+
+        long confirmed = bookings.stream()
+                .filter(b -> "CONFIRMED".equalsIgnoreCase(b.getStatus()))
+                .count();
+
+        long cancelled = bookings.stream()
+                .filter(b -> "CANCELLED".equalsIgnoreCase(b.getStatus()))
+                .count();
+
+        long other = bookings.size() - confirmed - cancelled;
+
+        double totalRevenue = bookings.stream()
+                .filter(b -> b.getAmount() != null)
+                .filter(b -> !"CANCELLED".equalsIgnoreCase(b.getStatus()))
+                .mapToDouble(Booking::getAmount)
+                .sum();
+
+        return java.util.Map.of(
+                "totalUsers", adminService.getTotalUsers(),
+                "totalBookings", bookings.size(),
+                "confirmedBookings", confirmed,
+                "cancelledBookings", cancelled,
+                "otherBookings", other,
+                "totalRevenue", totalRevenue
+        );
     }
 
     // ================= USERS =================
