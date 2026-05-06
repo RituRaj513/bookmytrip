@@ -66,6 +66,29 @@
                         <input id="fare" type="number" step="0.01" min="0" th:field="*{fare}"
                                placeholder="Enter fare amount" required>
                     </div>
+
+                    <!-- BOARDING & DROPPING POINTS -->
+                    <div class="form-group">
+                        <label for="boardingPoint">Boarding Point</label>
+                        <input id="boardingPoint" type="text" th:field="*{boardingPoint}"
+                               placeholder="Example: Patna Bus Stand" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="droppingPoint">Dropping Point</label>
+                        <input id="droppingPoint" type="text" th:field="*{droppingPoint}"
+                               placeholder="Example: Ranchi Bus Stand" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="boardingTime">Boarding Time</label>
+                        <input id="boardingTime" type="time" th:field="*{boardingTime}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="droppingTime">Dropping Time</label>
+                        <input id="droppingTime" type="time" th:field="*{droppingTime}" required>
+                    </div>
                 </div>
 
                 <div class="actions" style="margin-top:20px;">
@@ -84,6 +107,8 @@
     const journeyDate = document.getElementById("journeyDate");
     const departureTime = document.getElementById("departureTime");
     const arrivalTime = document.getElementById("arrivalTime");
+    const boardingTime = document.getElementById("boardingTime");
+    const droppingTime = document.getElementById("droppingTime");
 
     const today = new Date();
     const todayDate = today.toISOString().split("T")[0];
@@ -102,6 +127,20 @@
             e.preventDefault();
             alert("Arrival time must be greater than departure time.");
             arrivalTime.focus();
+            return;
+        }
+
+        if (boardingTime.value && departureTime.value && boardingTime.value > departureTime.value) {
+            e.preventDefault();
+            alert("Boarding time should not be greater than departure time.");
+            boardingTime.focus();
+            return;
+        }
+
+        if (droppingTime.value && arrivalTime.value && droppingTime.value < arrivalTime.value) {
+            e.preventDefault();
+            alert("Dropping time should not be less than arrival time.");
+            droppingTime.focus();
         }
     });
 </script>

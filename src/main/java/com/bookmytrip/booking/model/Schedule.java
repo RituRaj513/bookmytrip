@@ -11,6 +11,7 @@ import java.time.LocalTime;
 @Getter
 @Setter
 public class Schedule {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -24,7 +25,20 @@ public class Schedule {
     private Transport transport;
 
     private LocalDate journeyDate;
+
     private LocalTime departureTime;
+
     private LocalTime arrivalTime;
+
     private Double fare;
+
+    // ================= BOARDING & DROPPING =================
+
+    private String boardingPoint;
+
+    private String droppingPoint;
+
+    private LocalTime boardingTime;
+
+    private LocalTime droppingTime;
 }

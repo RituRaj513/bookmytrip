@@ -201,6 +201,10 @@
 
                         <span th:if="${booking.status == 'CANCELLED'}"
                               class="status-badge cancelled">CANCELLED</span>
+                        <span th:if="${booking.reviewed}"
+                              style="color:#22c55e;font-weight:800;">
+    Reviewed ★
+</span>
                     </td>
 
                     <td th:text="${booking.amount != null ? '₹ ' + booking.amount : '₹ 0.0'}"></td>
@@ -209,10 +213,11 @@
 
                     <td>
                         <div class="booking-actions">
-                            <a th:if="${booking.status != 'CANCELLED'}"
+                            <a th:if="${booking.status == 'CONFIRMED' and !booking.reviewed}"
                                class="download-btn"
-                               th:href="@{'/user/ticket/pdf/' + ${booking.id}}">
-                                Download
+                               style="background:#2563eb;"
+                               th:href="@{'/user/review/' + ${booking.id}}">
+                              Review
                             </a>
 
                             <form th:if="${booking.status != 'CANCELLED'}"

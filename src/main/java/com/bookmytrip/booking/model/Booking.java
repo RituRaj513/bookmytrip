@@ -56,6 +56,7 @@ public class Booking {
     private Double refundAmount;
 
     private LocalDateTime cancelledAt;
+    private boolean reviewed = false;
 
     @PrePersist
     public void prePersist() {

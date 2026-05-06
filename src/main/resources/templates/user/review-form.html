@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Rate Trip</title>
+    <link rel="stylesheet" th:href="@{/css/user.css}">
+
+    <style>
+        .review-page {
+            max-width: 1100px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 24px;
+        }
+
+        .trip-card,
+        .review-box {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 22px;
+            padding: 26px;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.25);
+            color: #e2e8f0;
+        }
+
+        .trip-card h3,
+        .review-box h2 {
+            color: #ffffff;
+            margin-bottom: 18px;
+            font-size: 24px;
+        }
+
+        .trip-info {
+            background: rgba(15,23,42,0.45);
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .trip-info span {
+            display: block;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .trip-info strong {
+            color: #ffffff;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+            font-weight: 800;
+        }
+
+        .rating-options {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .rating-options input {
+            display: none;
+        }
+
+        .rating-options label {
+            background: rgba(15,23,42,0.65);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 14px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .rating-options label b {
+            display: block;
+            font-size: 22px;
+            color: #facc15;
+            margin-bottom: 5px;
+        }
+
+        .rating-options input:checked + label {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            border-color: #38bdf8;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(15,23,42,0.65);
+            color: #ffffff;
+            outline: none;
+            resize: vertical;
+            font-size: 15px;
+        }
+
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 900px) {
+            .review-page {
+                grid-template-columns: 1fr;
+            }
+
+            .rating-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+    <div th:replace="~{user/fragments :: sidebar}"></div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">Rate Your Journey</div>
+            <a class="btn btn-danger" th:href="@{/user/my-bookings}">Back</a>
+        </div>
+
+        <div class="review-page">
+
+            <div class="trip-card">
+                <h3>Trip Details</h3>
+
+                <div class="trip-info">
+                    <span>Booking ID</span>
+                    <strong th:text="${booking.bookingReference != null ? booking.bookingReference : booking.id}">BMT-123</strong>
+                </div>
+
+                <div class="trip-info">
+                    <span>Passenger</span>
+                    <strong th:text="${booking.passengerName}">Passenger</strong>
+                </div>
+
+                <div class="trip-info">
+                    <span>Route</span>
+                    <strong th:text="${booking.schedule != null && booking.schedule.route != null ? booking.schedule.route.source + ' → ' + booking.schedule.route.destination : 'N/A'}">Route</strong>
+                </div>
+
+                <div class="trip-info">
+                    <span>Journey Date</span>
+                    <strong th:text="${booking.schedule != null ? booking.schedule.journeyDate : 'N/A'}">Date</strong>
+                </div>
+
+                <div class="trip-info">
+                    <span>Seat</span>
+                    <strong th:text="${booking.seatNumber}">Seat</strong>
+                </div>
+            </div>
+
+            <div class="review-box">
+                <h2>How was your trip?</h2>
+
+                <form th:action="@{'/user/review/save/' + ${booking.id}}" method="post">
+
+                    <div class="form-group">
+                        <label>Select Rating</label>
+
+                        <div class="rating-options">
+                            <input type="radio" id="r5" name="rating" value="5" required>
+                            <label for="r5"><b>★★★★★</b>Excellent</label>
+
+                            <input type="radio" id="r4" name="rating" value="4">
+                            <label for="r4"><b>★★★★</b>Very Good</label>
+
+                            <input type="radio" id="r3" name="rating" value="3">
+                            <label for="r3"><b>★★★</b>Good</label>
+
+                            <input type="radio" id="r2" name="rating" value="2">
+                            <label for="r2"><b>★★</b>Average</label>
+
+                            <input type="radio" id="r1" name="rating" value="1">
+                            <label for="r1"><b>★</b>Poor</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Write Review</label>
+                        <textarea name="comment"
+                                  placeholder="Share your experience about seat comfort, timing, cleanliness and service..."
+                                  required></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Submit Review
+                    </button>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -9,6 +9,8 @@ import com.bookmytrip.booking.repository.BookingRepository;
 import com.bookmytrip.booking.repository.ScheduleRepository;
 import com.bookmytrip.booking.repository.UserRepository;
 import com.bookmytrip.booking.service.NotificationService;
+import com.bookmytrip.booking.model.Review;
+import com.bookmytrip.booking.repository.ReviewRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,13 +35,15 @@ public class UserController {
     private final PasswordEncoder passwordEncoder;
     private final NotificationService notificationService;
     private final EmailService emailService;
+    private final ReviewRepository reviewRepository;
 
     public UserController(UserRepository userRepository,
                           ScheduleRepository scheduleRepository,
                           BookingRepository bookingRepository,
                           PasswordEncoder passwordEncoder,
                           NotificationService notificationService,
-                          EmailService emailService) {
+                          EmailService emailService,
+                          ReviewRepository reviewRepository ){
 
         this.userRepository = userRepository;
         this.scheduleRepository = scheduleRepository;
@@ -47,6 +51,7 @@ public class UserController {
         this.passwordEncoder = passwordEncoder;
         this.notificationService = notificationService;
         this.emailService = emailService;
+        this.reviewRepository = reviewRepository;
     }
 
     @GetMapping("/dashboard")
@@ -445,6 +450,76 @@ public class UserController {
 
         return "user/transport-details";
     }
+// ================= ADD REVIEW PAGE =================
+
+    @GetMapping("/review/{bookingId}")
+    public String reviewPage(@PathVariable Long bookingId,
+                             Authentication authentication,
+                             HttpSession session,
+                             Model model) {
+
+        User user = getLoggedInUser(authentication, session);
+        if (user == null) return "redirect:/login";
+
+        Booking booking = bookingRepository.findByIdAndUser(bookingId, user)
+                .orElse(null);
+
+        if (booking == null) {
+            return "redirect:/user/my-bookings";
+        }
+
+        if (booking.isReviewed()) {
+            return "redirect:/user/my-bookings";
+        }
+
+        model.addAttribute("booking", booking);
+        model.addAttribute("review", new Review());
+
+        return "user/review-form";
+    }
+
+// ================= SAVE REVIEW =================
+
+    @PostMapping("/review/save/{bookingId}")
+    public String saveReview(@PathVariable Long bookingId,
+                             @RequestParam int rating,
+                             @RequestParam String comment,
+                             Authentication authentication,
+                             HttpSession session,
+                             RedirectAttributes ra) {
+
+        User user = getLoggedInUser(authentication, session);
+        if (user == null) return "redirect:/login";
+
+        Booking booking = bookingRepository.findByIdAndUser(bookingId, user)
+                .orElse(null);
+
+        if (booking == null) {
+            return "redirect:/user/my-bookings";
+        }
+
+        if (booking.isReviewed()) {
+            ra.addFlashAttribute("error", "Review already submitted.");
+            return "redirect:/user/my-bookings";
+        }
+
+        Review review = new Review();
+        review.setUser(user);
+        review.setBooking(booking);
+        review.setRating(rating);
+        review.setComment(comment);
+
+        reviewRepository.save(review);
+
+        booking.setReviewed(true);
+        bookingRepository.save(booking);
+
+        ra.addFlashAttribute("success", "Review submitted successfully.");
+
+        return "redirect:/user/my-bookings";
+    }
+
+
 
     private User getLoggedInUser(Authentication authentication, HttpSession session) {
         String loginValue = null;

@@ -296,6 +296,27 @@
                     <strong>Fare:</strong>
                     ₹ <span id="fareText" th:text="${schedule.fare}"></span>
                 </div>
+                <!-- BOARDING DETAILS -->
+                <div class="summary-box">
+                    <strong>Boarding Point:</strong>
+                    <span th:text="${schedule.boardingPoint}"></span>
+                </div>
+
+                <div class="summary-box">
+                    <strong>Boarding Time:</strong>
+                    <span th:text="${schedule.boardingTime}"></span>
+                </div>
+
+                <!-- DROPPING DETAILS -->
+                <div class="summary-box">
+                    <strong>Dropping Point:</strong>
+                    <span th:text="${schedule.droppingPoint}"></span>
+                </div>
+
+                <div class="summary-box">
+                    <strong>Dropping Time:</strong>
+                    <span th:text="${schedule.droppingTime}"></span>
+                </div>
             </div>
         </div>
 
