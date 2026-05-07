@@ -40,6 +40,13 @@ public class AdminController {
     private boolean canPerform(User.PermissionLevel permission) {
         return permission == User.PermissionLevel.ALLOW;
     }
+    private boolean isManager(User user) {
+        return user != null && "MANAGER".equalsIgnoreCase(user.getRole());
+    }
+
+    private boolean isAdmin(User user) {
+        return user != null && "ADMIN".equalsIgnoreCase(user.getRole());
+    }
 
     // ================= DASHBOARD =================
 
@@ -48,11 +55,13 @@ public class AdminController {
 
         User user = getUser(principal);
 
-        if (!canView(user.getAdminPanelPermission())) {
-            ra.addFlashAttribute("error", "No access to admin panel");
-            return "redirect:/user/dashboard";
-        }
+        if (!"ADMIN".equalsIgnoreCase(user.getRole())
+                && !"MANAGER".equalsIgnoreCase(user.getRole())
+                && !canView(user.getAdminPanelPermission())) {
 
+            ra.addFlashAttribute("error", "No access to admin panel");
+            return "redirect:/login?accessDenied=true";
+        }
         List<Booking> bookings = adminService.getAllBookings();
 
         long confirmedBookings = bookings.stream()
@@ -260,6 +269,7 @@ public class AdminController {
             }
 
             adminService.saveUser(user);
+
             ra.addFlashAttribute("success", "User updated successfully.");
 
         } catch (Exception e) {
@@ -322,14 +332,15 @@ public class AdminController {
 
         User user = getUser(principal);
 
-        if (!canView(user.getBookingsPermission())) {
+        if (!isAdmin(user) && !isManager(user) && !canView(user.getBookingsPermission())) {
             return "redirect:/admin/dashboard";
         }
 
         List<Booking> bookings = adminService.getAllBookings();
 
         model.addAttribute("bookings", bookings);
-        model.addAttribute("canPerform", canPerform(user.getBookingsPermission()));
+        model.addAttribute("canPerform",
+                isAdmin(user) || isManager(user) || canPerform(user.getBookingsPermission()));
 
         return "admin/bookings";
     }
@@ -413,12 +424,13 @@ public class AdminController {
 
         User user = getUser(principal);
 
-        if (!canView(user.getRoutesPermission())) {
+        if (!isAdmin(user) && !isManager(user) && !canView(user.getRoutesPermission())) {
             return "redirect:/admin/dashboard";
         }
 
         model.addAttribute("routes", adminService.getAllRoutes());
-        model.addAttribute("canPerform", canPerform(user.getRoutesPermission()));
+        model.addAttribute("canPerform",
+                isAdmin(user) || isManager(user) || canPerform(user.getRoutesPermission()));
 
         return "admin/routes";
     }
@@ -502,8 +514,7 @@ public class AdminController {
                              Principal principal) {
 
         User user = getUser(principal);
-
-        if (!canView(user.getTransportsPermission())) {
+        if (!isAdmin(user) && !isManager(user) && !canView(user.getTransportsPermission())) {
             return "redirect:/admin/dashboard";
         }
 
@@ -520,8 +531,8 @@ public class AdminController {
 
         model.addAttribute("transports", transports);
         model.addAttribute("selectedType", type);
-        model.addAttribute("canPerform", canPerform(user.getTransportsPermission()));
-
+        model.addAttribute("canPerform",
+                isAdmin(user) || isManager(user) || canPerform(user.getSchedulesPermission()));
         return "admin/transports";
     }
 
@@ -613,9 +624,12 @@ public class AdminController {
 
         User user = getUser(principal);
 
-        if (!canView(user.getAdminPanelPermission())) {
-            ra.addFlashAttribute("error", "No access to settings");
-            return "redirect:/admin/dashboard";
+        if (!"MANAGER".equalsIgnoreCase(user.getRole())
+                && !"ADMIN".equalsIgnoreCase(user.getRole())
+                && !canView(user.getAdminPanelPermission())) {
+
+            ra.addFlashAttribute("error", "No access to admin panel");
+            return "redirect:/login?accessDenied=true";
         }
 
         model.addAttribute("user", user);

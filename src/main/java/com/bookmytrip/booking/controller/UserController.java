@@ -205,6 +205,7 @@ public class UserController {
 
         model.addAttribute("user", user);
         model.addAttribute("bookings", bookings);
+        model.addAttribute("reviewRepository", reviewRepository);
         model.addAttribute("totalBookings", totalBookings);
         model.addAttribute("todayBookings", todayBookings);
         model.addAttribute("completedTrips", completedTrips);

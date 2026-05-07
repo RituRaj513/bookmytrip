@@ -75,11 +75,8 @@
 
                     <td>
                         <span th:if="${user.role == 'ADMIN'}" class="badge upcoming">ADMIN</span>
+                        <span th:if="${user.role == 'MANAGER'}" class="badge tomorrow">MANAGER</span>
                         <span th:if="${user.role == 'USER'}" class="badge today">USER</span>
-                        <span th:if="${user.role != 'ADMIN' and user.role != 'USER'}"
-                              class="badge tomorrow"
-                              th:text="${user.role}">
-                        </span>
                     </td>
 
                     <td>

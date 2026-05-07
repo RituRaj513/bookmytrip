@@ -31,27 +31,29 @@ public class SecurityConfig {
                                 "/uploads/**"
                         ).permitAll()
 
+
                         // USER PANEL
                         .requestMatchers("/user/**")
-                        .hasAnyAuthority("USER", "ADMIN")
-                        .requestMatchers("/admin/dashboard/api").permitAll()
+                        .hasAnyAuthority("USER", "ADMIN", "MANAGER")
+                        .requestMatchers("/admin/dashboard/api")
+                        .hasAnyAuthority("ADMIN", "MANAGER", "ADMIN_PANEL")
                         .requestMatchers("/admin", "/admin/", "/admin/dashboard")
-                        .hasAnyAuthority("ADMIN", "ADMIN_PANEL")
+                        .hasAnyAuthority("ADMIN", "MANAGER", "ADMIN_PANEL")
                         // USERS PAGE
                         .requestMatchers("/admin/users/**")
                         .hasAnyAuthority("ADMIN", "MANAGE_USERS")
 
                         // BOOKINGS PAGE
-                        .requestMatchers("/admin/bookings/**")
-                        .hasAnyAuthority("ADMIN", "MANAGE_BOOKINGS")
+                        .requestMatchers("/admin/bookings", "/admin/bookings/**")
+                        .hasAnyAuthority("ADMIN", "MANAGER", "MANAGE_BOOKINGS")
 
                         // ROUTES PAGE
-                        .requestMatchers("/admin/routes/**")
-                        .hasAnyAuthority("ADMIN", "MANAGE_ROUTES")
+                        .requestMatchers("/admin/routes", "/admin/routes/**")
+                        .hasAnyAuthority("ADMIN", "MANAGER", "MANAGE_ROUTES")
 
                         // TRANSPORTS PAGE
-                        .requestMatchers("/admin/transports/**")
-                        .hasAnyAuthority("ADMIN", "MANAGE_TRANSPORTS")
+                        .requestMatchers("/admin/transports", "/admin/transports/**")
+                        .hasAnyAuthority("ADMIN", "MANAGER", "MANAGE_TRANSPORTS")
 
                         // SCHEDULES PAGE
                         .requestMatchers("/admin/schedules/**")
@@ -71,10 +73,14 @@ public class SecurityConfig {
                         .passwordParameter("password")
                         .successHandler((request, response, authentication) -> {
 
-                            boolean isAdminRole = authentication.getAuthorities().stream()
-                                    .anyMatch(a -> a.getAuthority().equals("ADMIN"));
+                            boolean hasAdminAccess = authentication.getAuthorities().stream()
+                                    .anyMatch(a ->
+                                            a.getAuthority().equals("ADMIN") ||
+                                                    a.getAuthority().equals("MANAGER") ||
+                                                    a.getAuthority().equals("ADMIN_PANEL")
+                                    );
 
-                            if (isAdminRole) {
+                            if (hasAdminAccess) {
                                 response.sendRedirect("/admin/dashboard");
                             } else {
                                 response.sendRedirect("/user/dashboard");
@@ -82,6 +88,28 @@ public class SecurityConfig {
                         })
                         .failureUrl("/login?error=true")
                         .permitAll()
+                )
+
+                .exceptionHandling(exception -> exception
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            var authentication = org.springframework.security.core.context.SecurityContextHolder
+                                    .getContext()
+                                    .getAuthentication();
+
+                            boolean hasAdminAccess = authentication != null
+                                    && authentication.getAuthorities().stream()
+                                    .anyMatch(a ->
+                                            a.getAuthority().equals("ADMIN") ||
+                                                    a.getAuthority().equals("MANAGER") ||
+                                                    a.getAuthority().equals("ADMIN_PANEL")
+                                    );
+
+                            if (hasAdminAccess) {
+                                response.sendRedirect("/admin/dashboard");
+                            } else {
+                                response.sendRedirect("/login?accessDenied=true");
+                            }
+                        })
                 )
 
                 .logout(logout -> logout

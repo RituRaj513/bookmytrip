@@ -35,7 +35,7 @@
     <!-- 🔥 SWITCH BUTTON (FIXED) -->
     <a th:href="@{/user/dashboard}"
        class="nav-link"
-       sec:authorize="hasAuthority('ADMIN_PANEL') and !hasAuthority('ADMIN')">
+       sec:authorize="hasAuthority('USER') and !hasAuthority('ADMIN') and !hasAuthority('MANAGER')">
         🔄 Switch to User Panel
     </a>
 

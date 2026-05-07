@@ -41,6 +41,9 @@ public class CustomUserDetailsService implements UserDetailsService {
             authorities.add(new SimpleGrantedAuthority("MANAGE_SCHEDULES"));
         }
 
+        if ("MANAGER".equalsIgnoreCase(user.getRole())) {
+            authorities.add(new SimpleGrantedAuthority("MANAGER"));
+        }
         // ENUM PERMISSION SYSTEM
         if (user.getAdminPanelPermission() == User.PermissionLevel.ALLOW
                 || user.getAdminPanelPermission() == User.PermissionLevel.VIEW_ONLY) {

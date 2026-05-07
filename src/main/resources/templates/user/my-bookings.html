@@ -202,8 +202,16 @@
                         <span th:if="${booking.status == 'CANCELLED'}"
                               class="status-badge cancelled">CANCELLED</span>
                         <span th:if="${booking.reviewed}"
-                              style="color:#22c55e;font-weight:800;">
-    Reviewed ★
+                              style="color:#facc15;font-weight:800;">
+
+    <span th:with="review=${reviewRepository.findByBooking(booking).orElse(null)}">
+
+        <span th:if="${review != null}">
+            ★ <span th:text="${review.rating}"></span>/5
+        </span>
+
+    </span>
+
 </span>
                     </td>
 
