@@ -42,11 +42,6 @@
     <a sec:authorize="hasAuthority('ADMIN')"
        th:href="@{/admin/settings}" class="nav-link">Settings</a>
 
-    <div class="nav-bottom">
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="logout-btn">Logout</button>
-        </form>
-    </div>
 </div>
 
 </body>

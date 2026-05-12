@@ -13,6 +13,22 @@
     <div class="main">
         <div class="topbar">
             <div class="page-title">Dashboard</div>
+
+            <div class="profile-menu">
+                <button type="button" class="profile-btn" onclick="toggleProfileMenu()">
+                    <span class="profile-avatar">BM</span>
+                    <span>⌄</span>
+                </button>
+
+                <div class="profile-dropdown" id="profileDropdown">
+
+                    <a th:href="@{/admin/settings}">👤 Profile & Password Settings</a>
+
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit">↪ Sign Out</button>
+                    </form>
+                </div>
+            </div>
         </div>
 
         <div class="grid">
@@ -76,6 +92,19 @@
             maintainAspectRatio: false
         }
     });
+    function toggleProfileMenu() {
+        document.getElementById("profileDropdown").classList.toggle("show");
+    }
+
+    window.onclick = function(event) {
+        if (!event.target.closest(".profile-menu")) {
+            const dropdown = document.getElementById("profileDropdown");
+
+            if (dropdown) {
+                dropdown.classList.remove("show");
+            }
+        }
+    }
 </script>
 
 </body>
